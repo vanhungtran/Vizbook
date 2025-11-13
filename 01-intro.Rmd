@@ -1,0 +1,125 @@
+# The basics {#thebasics}
+Let's start from the very beginning. This chapter acts as an introduction to R. It will show you how to install and work with R and RStudio.
+
+After working with the material in this chapter, you will be able to:
+
+* Create reusable R scripts,
+* Store data in R,
+* Use functions in R to analyse data,
+* Install add-on packages adding additional features to R,
+* Compute descriptive statistics like the mean and the median,
+* Do mathematical calculations,
+* Create nice-looking plots, including scatterplots, boxplots, histograms and bar charts,
+* Find errors in your code.
+
+## Installing R and RStudio {#installation}
+To download R, go to the R Project website
+
+https://cran.r-project.org/mirrors.html
+
+Choose a _download mirror_, i.e. a server to download the software from. I recommend choosing a mirror close to you. You can then choose to download R for either Linux^[For many Linux distributions, R is also available from the package management system.], Mac or Windows by following the corresponding links (Figure 2.1).
+
+![A screenshot from the R download page at https://ftp.acc.umu.se/mirror/CRAN/](downloadr.png)
+
+The version of R that you should download is called the (base) binary. Download and run it to install R. You may see mentions of 64-bit and 32-bit versions of R; if you have a modern computer (which in this case means a computer from 2010 or later), you should go with the 64-bit version.
+
+You have now installed the R programming language. Working with it is easier with an _integrated development environment_, or IDE for short, which allows you to easily write, run and debug your code. This book is written for use with the RStudio\index{RStudio} IDE, but 99.9 % of it will work equally well with other IDE's, like Emacs with ESS or Jupyter notebooks.
+
+To download RStudio, go to the RStudio download page
+
+https://rstudio.com/products/rstudio/download/#download
+
+Click on the link to download the installer for your operating system, and then run it.
+
+## A first look at RStudio
+When you launch RStudio, you will see three or four panels:
+
+![The four RStudio panels.](rstudio2.png)
+
+1. The _Environment_ panel, where a list of the data you have imported and created can be found.
+2. The _Files_, _Plots_ and _Help_ panel, where you can see a list of available files, will be able to view graphs that you produce, and can find help documents for different parts of R.
+3. The _Console_ panel, used for running code. This is where we'll start with the first few examples.
+4. The _Script_ panel, used for writing code. This is where you'll spend most of your time working.
+
+If you launch RStudio by opening a file with R code, the _Script_ panel will appear, otherwise it won't. Don't worry if you don't see it at this point - you'll learn how to open it soon enough.
+
+The _Console_ panel will contain R's startup message, which shows information about which version of R you're running^[In addition to the version number, each relase of R has a nickname referencing a Peanuts comic by Charles Schulz. The "Camp Pontanezen" nickname of R 4.1.0 is a reference to the Peanuts comic from February 12, 1986.]:
+
+```{r eval=FALSE}
+R version 4.1.0 (2021-05-18) -- "Camp Pontanezen"
+Copyright (C) 2021 The R Foundation for Statistical Computing
+Platform: x86_64-pc-linux-gnu (64-bit)
+R is free software and comes with ABSOLUTELY NO WARRANTY.
+You are welcome to redistribute it under certain conditions.
+Type 'license()' or 'licence()' for distribution details.
+  Natural language support but running in an English locale
+R is a collaborative project with many contributors.
+Type 'contributors()' for more information and
+'citation()' on how to cite R or R packages in publications.
+Type 'demo()' for some demos, 'help()' for on-line help, or
+'help.start()' for an HTML browser interface to help.
+Type 'q()' to quit R.
+```
+
+You can resize the panels as you like, either by clicking and dragging their borders or using the minimise/maximise buttons in the upper right corner of each panel.
+
+When you exit RStudio, you will be asked if you wish to _save your workspace_, meaning that the data that you've worked with will be stored so that it is available the next time you run R. That might sound like a good idea, but in general, I recommend that you don't save your workspace, as that often turns out to cause problems down the line. It is almost invariably a much better idea to simply rerun the code you worked with in your next R session.
+
+
+By default, all of the functions used to read external data from files into our
+interactive R session assume these files exist in our working directory, and the
+getwd function can be used to identify this working directory:
+getwd()
+
+```{r}
+getwd()
+```
+and setup work drive
+```{r, echo = TRUE}
+#setwd("")
+```
+
+List file
+
+```{r}
+list.files(pattern = ".Rmd")
+```
+
+The file.info function allows us to learn details about a file beyond its
+name, including its size, whether it is a directory or not, whether it is executable
+or not, its file permissions (e.g., who can read it, write to it, or delete it), and
+when it was created or modified. As a specific example, applying this function
+to the file listed in the previous two examples yields this result:
+```{r}
+file.info("index.Rmd")
+```
+
+
+
+
+
+## Running R code {#runningcode}
+Everything that we do in R revolves around _code_\index{code}. The code will contain instructions for how the computer should treat, analyse and manipulate^[The word manipulate has different meanings. Just to be perfectly clear: whenever I speak of _manipulating data_ in this book, I will mean _handling and transforming the data_, not tampering with it.] data\index{manipulating data}. Thus each line of code tells R to do something: compute a mean value, create a plot, sort a dataset, or something else.
+
+Throughout the text, there will be code chunks that you can paste into the Console panel. Here is the first example of such a code chunk. Type or copy the code into the Console and press Enter on your keyboard:
+
+```{r eval=FALSE}
+1+1
+```
+
+Code chunks will frequently contain multiple lines. You can select and copy both lines from the digital version of this book and simultaneously paste them directly into the Console:
+
+```{r eval=FALSE}
+2*2
+1+2*3-5
+```
+
+As you can see, when you type the code into the Console panel and press Enter, R _runs_\index{running code} (or _executes_) the code and returns an answer. To get you started, the first exercise will have you write a line of code to perform a computation. You can find a [solution to this and other exercises at the end of the book, in Chapter \@ref(solutions)](#solutions).
+
+$$\sim$$
+
+```{exercise, label="ch2bexc1"}
+Use R to compute the product of the first ten integers: $1\cdot 2\cdot 3\cdot 4\cdot 5\cdot 6\cdot 7\cdot 8\cdot 9\cdot 10$.
+```
+`r if (knitr::is_html_output()) '[(Click here to go to the solution.)]' else '[]'`(#ch2bsolutions1)
+

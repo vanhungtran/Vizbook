@@ -1,0 +1,600 @@
+# Exercises
+
+The results presented for the anscombe data frame from the datasets
+package in Section 3.2.3 used the apply function to compute the means
+and standard deviations of the columns of this data frame. This exercise
+asks you to extend this characterization for the numerical variables in the
+fgl data frame from the MASS package: <br>
++ 1a. To see that the restriction to numerical variables is important here,
+first use the apply function to compute the mean of all data columns
+from the fgl data frame.  <br>
+1b. Use the str function to see which columns are numerical, and repeat
+(1a) but restricted only to these columns.  <br>
+1c. Use the apply function to compute the medians of all numerical
+columns. Which variable exhibits the most dramatic difference between the mean and the median?  <br>
+1d. Use the apply function to compute the standard deviations of all
+numerical columns.  <br>
+1e. Use the apply function to compute the MAD scale estimator for all
+numerical columns.
+
+
+2. It was noted in Section 3.2.4 that one of the advantages of probability theory is that it allows us to quantify our expectations by assuming our data
+sequence (approximately) conforms to a specific probability distribution
+like the Gaussian distribution. As a specific example, the qnorm function was used to obtain the 5% and 95% limits for the standard Gaussian
+distribution (i.e., mean zero, standard deviation 1), giving us the range
+where we expect to see 90% of the values of a sample of Gaussian random
+variables. Use the qnorm function to find the range of values where we
+expect to see 99% of these values.
+
+
+3. It was noted in Section 3.2.5 that histograms, while the best known and
+probably most widely used of the three distributional characterizations
+presented there, are often not very effective in describing data distributions. This exercise asks you to develop a side-by-side comparison of
+histograms constructed from: (1) the HeadWt variable from the cabbages
+data frame in the MASS package; and (2) the RI variable from the fgl data
+frame, also in the MASS package. Use the mfrow and pty graphics parameters to set up a side-by-side display of square plots, and use the truehist
+function from the MASS package to generate the histograms. Put titles on
+the histograms: \Cabbage head weight" and \fgl: Refractive Index". Can
+you confidently say that either variable does or does not appear to have
+an approximately Gaussian distribution from these plots? <br>
+
+4. In contrast, it was noted that the normal QQ-plot gives a much clearer
+view of, first, whether the Gaussian assumption represents a reasonable
+approximation for a particular variable. Repeat Exercise 3, but using
+the qqPlot function from the car package instead of the histograms used
+there. Do these plots give clear indications of whether either variable has
+an approximately Gaussian distribution? <br>
+
+5. It has been noted repeatedly that, although normal QQ-plots were developed to provide an informal assessment of the reasonableness of the Gaussian distributional assumption, as in Exercise 4, these plots are extremely
+useful even in cases where we don’t necessarily expect the Gaussian distribution to be reasonable. Use the qqPlot function to characterize the
+potassium oxide concentration data (chemical symbol K) from the forensic
+glass dataset fgl in the MASS package. Specifically:  <br>
+5a. Using mfrow, set up a side-by-side array of full height plots; <br>
+5b. In the left-hand plot, show the estimated potassium oxide density,
+with the title \Density"; <br>
+5c. In the right-hand plot, show the normal QQ-plot from the qqPlot
+function, with the title \Normal QQ-plot". <br>
+5d. What data features are most prominent from these plots?  <br>
+
+
+
+
+
+
+Section 3.3.2 discussed three ways of detecting univariate outliers. This
+exercise compares two of them for the magnesium oxide concentration
+measurements from the fgl data frame in the MASS package: <br>
+6a. Compute the mean and standard deviation from the magnesium oxide data (chemical symbol Mg). How many data points are declared
+outliers by the three-sigma edit rule? <br>
+6b. Compute the median and MAD scale estimator from this data. How
+many data points are declared outliers by the Hampel identifier? <br>
+6c. Generate a plot of the magnesium oxide concentration data versus its
+record number in the dataset and put horizontal lines at the median
+(dashed line, normal width) and the upper and lower outlier detection
+limits for the Hampel identifier (dotted line, twice normal width).
+Based on this plot, which outlier detector seems to be giving the
+more reasonable results? <br>
+
+
+7. It was noted in Section 3.3.3 that inliers often arise from disguised missing
+data, but this is not always the case. Using the approach described there,
+determine whether there appear to be inliers present in the magnesium
+oxide concentration data from the fgl data frame considered in Exercise
+6. Specifically, how many inliers|if any|appear to be present in this
+data sequence and what are their values? <br>
+
+
+8. A number of the forensic glass samples in the fgl data frame from the MASS
+package list zero concentrations for one or more of the oxides included in
+the summary. It is possible that these cases are related to the glass sample
+types, and this is something that can be assessed using the stacked barplots
+discussed in Chapter 2. Specifically: <br>
+8a. Define the logical vector zeroMg with the value TRUE if Mg is zero and
+FALSE otherwise;<br>
+8b. Using the table function, create tbl as the contingency table between zeroMg and the type values from the fgl data frame;<br>
+
+8c. Use the barplot function to create a stacked barplot of record counts
+by type, with default colors \black" and \grey" for the nonzero and
+zero Mg records; <br>
+8d. Use the legend function to put a legend in the upper right corner of
+the plot, with squares (use pch = 15) of the corresponding color and
+the text \Mg nonzero" and \Mg zero". <br>
+
+9.  Exercise 7 in Chapter 2 used the generic plot function to create a mosaic
+plot showing the relationship between the variables shelf and mfr in the
+UScereal data frame from the MASS package. That plot was somewhat
+crude, however, since the axis labels did not include all of the mfr designations. To obtain a more informative mosaic plot, use the mosaicplot 
+function with the formula interface for these variables. Specify the las
+argument to make all of the axis labels horizontal. Does this plot suggest
+a relationship between these variables? <br>
+
+10. Again using the mosaicplot function, construct a mosaic plot showing the
+relationship between the variables Cult and Date in the cabbages data
+frame from the MASS package. As in Exercise 9, use the las argument
+to make the axis labels horizontal. Does this plot suggest a relationship
+between these variables?
+
+
+11. A study of plasma thyroid-stimulating hormone (TSH) levels among 10,000
+people includes 15 individuals who have extremely high TSH levels. Which of
+the following summary measures is most likely to be affected by these extreme
+values? <br>
+A. Mode <br>
+B. Median <br>
+C. Mean <br>
+D. Geometric mean <br>
+
+
+12. In this same study, plasma TSH levels are roughly normally distributed with a
+mean value of 3.0 mIU/L and a standard deviation of 0.5 mIU/L. Approximately
+how many of the 10,000 people in the study are expected to have an TSH level
+\>4.0 mIU/L? <br>
+A. 100 <br>
+B. 250 <br>
+C. 500 <br>
+D. 1000 <br>
+E. 2500 <br>
+
+
+13. The figure below depicts the distributions of two characteristics in a study of
+100 people. Which distribution is most likely to have a greater mean value? <br>
+A. Distribution A <br>
+B. Distribution B <br>
+
+14. The histogram below depicts serum sodium concentrations in an outpatient
+population. The mean value is 141 mEq/L and the lowest 2.5th percentile of the
+distribution is 138 mEq/L. What is the approximate standard deviation of this
+distribution? <br>
+A. 0.5 mEq/L <br>
+B. 0.8 mEq/L <br>
+C. 1.0 mEq/L <br>
+D. 1.5 mEq/L <br>
+
+15.  Getting probabilities from the normal distributions
+
+```{r}
+pnorm(q=6.46, mean=5, sd=2, lower.tail=FALSE)
+```
+
+14. Find the following probabilities using R:
+i. P(N(3, 6.25) <8)
+i. P(N(-2, 16) > 7)
+
+
+
+
+
+
+
+## Hypothesis test 
+**Fail to reject the null that the true mean is <= 0.833**
+```{r}
+5/30
+25/30
+n=30
+x=rnorm(n,mean=0.16667,sd=1)
+sort(x)
+xbar=mean(x)
+sdx=sd(x)
+alpha = 0.05
+tq = qt(1-alpha, n-1)
+c(qt(1-alpha, n-1), qt(alpha,n-1, lower.tail = F))
+mu0=0.833
+tstat=sqrt(n)*(xbar-mu0)/sdx;c(tstat,tq,pt(tstat,n-1,lower.tail=F))
+xbar-tq*sdx/sqrt(n)
+t.test(x,alternative="greater",mu=mu0)
+
+```
+
+## hypothesis test 2
+**reject the null that the true mean > 0.833**
+```{r}
+x=rnorm(n,mean=0.833,sd=1)
+sort(x)
+xbar=mean(x)
+sdx=sd(x)
+alpha = 0.05
+tq = qt(1-alpha, n-1)
+c(qt(1-alpha, n-1), qt(alpha,n-1, lower.tail = F))
+mu0=0.1667
+tstat=sqrt(n)*(xbar-mu0)/sdx;c(tstat,tq,pt(tstat,n-1,lower.tail=F))
+xbar-tq*sdx/sqrt(n)
+t.test(x,alternative="greater",mu=mu0)
+```
+
+
+## hypothesis test 3
+```{r}
+7/30
+23/30
+n=30
+x=rnorm(n,mean=0.2333333,sd=1)
+sort(x)
+xbar=mean(x)
+sdx=sd(x)
+alpha = 0.05
+tq = qt(1-alpha, n-1)
+c(qt(1-alpha, n-1), qt(alpha,n-1, lower.tail = F))
+mu0=0.7666667
+tstat=sqrt(n)*(xbar-mu0)/sdx;c(tstat,tq,pt(tstat,n-1,lower.tail=F))
+xbar-tq*sdx/sqrt(n)
+t.test(x,alternative="greater",mu=mu0)
+```
+
+
+##hypothesis test 2
+**reject the null that the true mean > 0.766**
+```{r}
+x=rnorm(n,mean=0.7666667,sd=1)
+sort(x)
+xbar=mean(x)
+sdx=sd(x)
+alpha = 0.05
+tq = qt(1-alpha, n-1)
+c(qt(1-alpha, n-1), qt(alpha,n-1, lower.tail = F))
+mu0=0.2333333
+tstat=sqrt(n)*(xbar-mu0)/sdx;c(tstat,tq,pt(tstat,n-1,lower.tail=F))
+xbar-tq*sdx/sqrt(n)
+t.test(x,alternative="greater",mu=mu0)
+```
+
+
+
+## binomial way part a
+```{r}
+n=30; y=25
+# so ,yes, one of them is better than the other
+binom.test(25,30,0.5, alternative = "greater")
+
+## binomial way part b
+### accept the alternative that A < B
+binom.test(7,30,0.7666667, alternative = "less")
+```
+
+
+
+
+## Binomial test
+
+```{r}
+### n=10 and y=1, reject null that probability = 1/2, accept
+# alternative that the probability of wins <1/2
+n=10; y=1
+pbinom(1,10,0.5, lower.tail=T)
+binom.test(1,10,0.5, alternative = "less")
+# 1- pbinom(9,10,0.5)
+
+
+### n=30 and y=5, reject null that probability =1//2, accept
+# alternative that the probability of wins <1/2
+n=30; y=5
+pbinom(5,30,1/2, lower.tail=T)
+binom.test(5,30,0.5, alternative = "less")
+# 1-pbinom(25,30,0.5)
+```
+
+
+
+
+
+```{r}
+np = 215*0.94
+np
+var = np*(1-0.94)
+var
+sqrt(var)
+((200+0.5)-202.1)/(3.482)
+## using the pnorm
+pnorm(-0.459, lower.tail = T)
+```
+
+
+
+## the proability one is available to everyone is 32.28%
+```{r}
+pbinom(200, 215, 0.94, lower.tail = T)
+```
+
+
+## second way
+
+```{r}
+1-pbinom(14,215,.06)
+```
+
+
+
+## Question
+```{r}
+avg = 1100
+sd = 95
+n=50
+se = sd/sqrt(n)
+
+### STEP 1: get the t's
+tstat_1=sqrt(n)*(1110-1100)/sdx
+tstat_2=sqrt(n)*(1075-1100)/sdx
+
+### STEP 2: get the p
+pnorm(tstat, lower.tail = T)
+pnorm(tstat_2, lower.tail = T)
+
+### step 3: subtract the differences
+0.7716594 - 0.0313857
+
+```
+
+
+
+## normal approximation
+```{r}
+550/1000
+np = 1000*0.5
+np
+var = np*(1-0.5)
+var
+sd = sqrt(var)
+sd
+(550-500)/(sd)
+## very unlikely that this coin is fair, that we
+# see 550 if it is fair, so it's not
+2*pnorm(3.794733, lower.tail = F)
+
+### binomial way
+n=1000; y=550
+2*pbinom(550,1000,1/2, lower.tail=F)
+## two tailed binomial test
+binom.test(550,1000,0.5)
+```
+
+
+
+
+####################
+###question 7###
+####################
+
+```{r}
+### with dbinom, add them?
+n=10; p=1/2;
+dbinom(1,n,p)
+dbinom(10,n,p)
+0.009765625*2
+
+
+### part b
+n=10; p=1/10;
+dbinom(1,n,p) + dbinom(10,n,p)
+
+```
+
+
+
+
+```{r}
+avg = 8
+sdx = 0.4
+n=36
+
+### find test statistic
+tstat_1=sqrt(n)*(8.1-avg)/sdx
+## find the probability in the upper tail
+pnorm(tstat_1, lower.tail = F)
+### 6% chance it exceeds 8.1
+```
+
+
+
+
+
+
+```{r}
+## Chapter 01
+## Introduction to R
+
+# Listing 1.1 A sample R session
+age <- c(1, 3, 5, 2, 11, 9, 3, 9, 12, 3)
+weight <- c(4.4, 5.3, 7.2, 5.2, 8.5, 7.3, 6.0, 10.4, 10.2, 6.1)
+mean(weight)
+sd(weight)
+cor(age, weight)
+plot(age, weight)
+
+# Listing 1.2 An example of commands used to manage
+# the R workspace
+
+
+#setwd("C:/myprojects/project1")
+options()
+options(digits = 3)
+
+# Listing 1.3 Working with a new package
+help.start()
+#install.packages("vcd")
+help(package = "vcd")
+library(vcd)
+help(Arthritis)
+Arthritis
+example(Arthritis)
+```
+## Creating R dataset
+
+```{r}
+# Types of vectors
+a <- c(1, 2, 5, 3, 6, -2, 4) # numeric
+b <- c("one", "two", "three") # character
+c <- c(TRUE, TRUE, TRUE, FALSE, TRUE, FALSE) # logical
+
+# subsetting vectors
+a <- c("k", "j", "h", "a", "c", "m")
+a[3]
+a[c(1, 3, 5)]
+a[2:6]
+
+# Listing 2.1 Creating matrices
+y <- matrix(1:20, nrow = 5, ncol = 4)
+y
+cells <- c(1, 26, 24, 68)
+rnames <- c("R1", "R2")
+cnames <- c("C1", "C2")
+mymatrix <- matrix(cells,
+  nrow = 2, ncol = 2, byrow = TRUE,
+  dimnames = list(rnames, cnames))
+mymatrix
+mymatrix <- matrix(cells,
+  nrow = 2, ncol = 2, byrow = FALSE,
+  dimnames = list(rnames, cnames))
+mymatrix
+
+# Listing 2.2 Using matrix subscripts
+x <- matrix(1:10, nrow = 2)
+x
+x[2, ]
+x[, 2]
+x[1, 4]
+x[1, c(4, 5)]
+
+# Listing 2.3 Creating an array
+dim1 <- c("A1", "A2")
+dim2 <- c("B1", "B2", "B3")
+dim3 <- c("C1", "C2", "C3", "C4")
+z <- array(1:24, c(2, 3, 4), dimnames = list(dim1, dim2, dim3))
+z
+
+# Listing 2.4 Creating a data frame
+patientID <- c(1, 2, 3, 4)
+age <- c(25, 34, 28, 52)
+diabetes <- c("Type1", "Type2", "Type1", "Type1")
+status <- c("Poor", "Improved", "Excellent", "Poor")
+patientdata <- data.frame(patientID, age, diabetes, status)
+patientdata
+
+# Listing 2.5 Specifying elements of a data frame
+patientdata[1:2]
+patientdata$age
+patientdata[c("diabetes", "status")]
+patientdata$age
+
+# Listing 2.6 Using factors
+patientID <- c(1, 2, 3, 4)
+age <- c(25, 34, 28, 52)
+diabetes <- c("Type1", "Type2", "Type1", "Type1")
+status <- c("Poor", "Improved", "Excellent", "Poor")
+diabetes <- factor(diabetes)
+status <- factor(status, order = TRUE)
+patientdata <- data.frame(patientID, age, diabetes, status)
+str(patientdata)
+summary(patientdata)
+
+# Listing 2.7 Creating a list
+g <- "My First List"
+h <- c(25, 26, 18, 39)
+j <- matrix(1:10, nrow = 5)
+k <- c("one", "two", "three")
+mylist <- list(title = g, ages = h, j, k)
+mylist
+mylist[[2]]
+mylist[["ages"]]
+```
+### data management
+
+```{r}
+# Listing 3.1 Creating the leadership data frame
+leadership <- data.frame(
+  manager = c(1, 2, 3, 4, 5),
+  date    = c("10/24/08", "10/28/08", "10/1/08", "10/12/08", "5/1/09"),
+  country = c("US", "US", "UK", "UK", "UK"),
+  gender  = c("M", "F", "F", "M", "F"),
+  age     = c(32, 45, 25, 39, 99),
+  q1      = c(5, 3, 3, 3, 2),
+  q2      = c(4, 5, 5, 3, 2),
+  q3      = c(5, 2, 5, 4, 1),
+  q4      = c(5, 5, 5, NA, 2),
+  q5      = c(5, 5, 2, NA, 1)
+)
+
+
+# Listing 3.2 Creating new variables
+leadership$total_score  <-  leadership$q1 + leadership$q2 + 
+                            leadership$q3 + leadership$q4 + leadership$q5
+
+leadership$mean_score <- (leadership$q1 + leadership$q2 + leadership$q3 + 
+                            leadership$q4 + leadership$q5)/5
+
+leadership <- transform(leadership,
+                        total_score  =  q1 + q2 + q3 + q4 + q5,
+                        mean_score = (q1 + q2 + q3 + q4 + q5)/5)
+
+# Listing 3.3 Apply the is.na() function
+is.na(leadership[,6:10])
+
+# Listing 3.4 Using na.omit() to delete incomplete observations
+leadership
+newdata <- na.omit(leadership)    
+newdata
+
+# Listing 3.5 Converting from one data type to another
+a <- c(1,2,3)
+a
+is.numeric(a)
+is.vector(a)
+a <- as.character(a)
+a
+is.numeric(a)
+is.vector(a)
+is.character(a)
+
+# Listing 3.6 Selecting observations
+newdata <- leadership[1:3,]
+
+newdata <- leadership[leadership$gender=="M" &
+                        leadership$age > 30,]
+
+# Listing 3.7 Manipulating data with dplyr
+leadership <- data.frame(
+  manager = c(1, 2, 3, 4, 5),
+  date    = c("10/24/08", "10/28/08", "10/1/08", "10/12/08", "5/1/09"),
+  country = c("US", "US", "UK", "UK", "UK"),
+  gender  = c("M", "F", "F", "M", "F"),
+  age     = c(32, 45, 25, 39, 99),
+  q1      = c(5, 3, 3, 3, 2),
+  q2      = c(4, 5, 5, 3, 2),
+  q3      = c(5, 2, 5, 4, 1),
+  q4      = c(5, 5, 5, NA, 2),
+  q5      = c(5, 5, 2, NA, 1)
+)
+
+library(dplyr)                                                  
+leadership <- mutate(leadership,                                
+                     total_score = q1 + q2 + q3 + q4 + q5,      
+                     mean_score = total_score / 5)              
+leadership$gender <- recode_factor(leadership$gender,                  
+                            "M" = "male", "F" = "female")    
+
+names(leadership)[names(leadership) == "manager"] <- "ID"
+names(leadership)[names(leadership) == "gender"] <- "sex"
+
+leadership <- arrange(leadership, sex, total_score)             
+leadership_ratings <- dplyr::select(leadership, ID, mean_score)        
+leadership_men_high <- filter(leadership,                       
+                              sex == "male" & total_score > 10)
+
+
+```
+
+
+
+
+```{r}
+# Listing 3.8 Using SQL statements to manipulate data frames
+library(sqldf)
+newdf <- sqldf("select * from mtcars where carb=1 order by mpg",
+               row.names=TRUE)
+newdf
+sqldf("select avg(mpg) as avg_mpg, avg(disp) as avg_disp, gear 
+              from mtcars where cyl in (4, 6) group by gear")
+```
+
+
+
+

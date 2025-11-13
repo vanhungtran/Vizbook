@@ -1,0 +1,27 @@
+library(dslabs)
+
+data(heights)
+
+
+####################################################################
+## initial data looking
+####################################################################
+
+## some summary looks at the height data set
+heights
+
+heights = tbl_df(heights)
+heights
+str(heights)
+
+dim(heights)
+
+## look at daughters' heights only
+summary(heights[,2])
+ggplot(heights, aes(x = Dheight)) + geom_histogram(fill = "#0000FF", alpha = .5, color = "black") +
+  labs(x = "Daughter Height", y = "Count", title = "Histogram of Daughter Heights")
+
+## plot daughter height against mother height
+ggplot(heights, aes(x = Mheight, y = Dheight)) + geom_point(color = "red") +
+  labs(x = "Mother Height", y = "Daughter Height")
+

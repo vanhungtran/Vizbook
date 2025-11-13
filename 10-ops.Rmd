@@ -1,0 +1,85 @@
+# Production Workflows and Quality Signals {#ops}
+
+<div class="chapter-hero ops">
+  <h2>Systems thinking for publishing</h2>
+  <p>Deliverables feel polished when the process behind them is calm. This chapter codifies the checklists, QA hooks, and automation that keep the book shipping on schedule.</p>
+</div>
+
+## Publishing runbook
+
+- **Kickoff:** open a tracking issue that links data sources, reviewers, and deadlines. Include the `.delivery-board` table from Chapter \@ref(design-systems) so everyone sees the same status.
+- **Working branches:** keep one branch per artifact (book, slides, dashboard). Git tags make it obvious which commit triggered a render.
+- **Review windows:** block time for both technical accuracy and narrative clarity. Treat them as separate sign-offs so one does not eclipse the other.
+
+## Data contracts and evidence locker
+
+<div class="insight-card">
+  <h3 class="eyebrow">Baseline expectations</h3>
+  <p>Every dataset feeding the book should have owners, refresh cadence, and coverage notes. Capture those in `data-contracts/` and echo the highlights inside the chapter that consumes the data.</p>
+</div>
+
+- Store canonical CSV or parquet snapshots in `assets/data/` with a checksum file.
+- Note any manual overrides in the chapter front-matter so future rebuilds are reproducible.
+- When a source changes schema, raise a flag in the `Delivery scoreboard` table so readers understand why visuals changed.
+
+## Automated QA script
+
+The tibble below is a lightweight “definition of done” checklist you can adapt into a GitHub Action or quarto preflight script.
+
+```{r qa-simulator, echo=FALSE}
+library(tibble)
+
+qa_matrix <- tibble(
+  Phase = c("Data refresh", "Rendering", "Copy edit", "Accessibility"),
+  Owner = c("Analytics engineer", "Visualization lead", "Editor", "Design ops"),
+  Signal = c("Source metadata hash matches commit", "Bookdown build succeeds without warnings", "Reading time & key numbers verified", "Headings, color contrast, and alt text reviewed"),
+  Automation = c("cron-based source test", "CI pipeline", "Checklist embedded in PR template", "Pa11y or axe scans")
+)
+
+knitr::kable(
+  qa_matrix,
+  col.names = c("Phase", "Owner", "Signal", "Automation hook"),
+  align = c("l", "l", "l", "l")
+)
+```
+
+## Release cadence board
+
+<div class="metric-grid">
+  <div class="metric-card">
+    <p class="eyebrow">Weekly</p>
+    <p class="metric-value">Micro updates, typo fixes, and link repairs.</p>
+  </div>
+  <div class="metric-card">
+    <p class="eyebrow">Monthly</p>
+    <p class="metric-value">New sections, code samples, and refreshed datasets.</p>
+  </div>
+  <div class="metric-card">
+    <p class="eyebrow">Quarterly</p>
+    <p class="metric-value">Net-new chapters, design tokens, or layout changes.</p>
+  </div>
+</div>
+
+## Distribution kit
+
+- Publish HTML to a static host and attach artifacts (PDF, EPUB) from `_book/_main.*`.
+- Keep a `change-log.md` that maps commits to release notes for easy stakeholder digestion.
+- Embed shareable pull-quotes (using `.callout` blocks) so internal comms teams can copy/paste them without reformatting.
+
+## Observability for docs
+
+<div class="gradient-border">
+  <p><strong>Signal-first monitoring:</strong> Instrument builds with duration metrics, link-check counts, and proofing backlog size. Expose them in a lightweight dashboard so you know when the publishing system needs attention.</p>
+</div>
+
+## Ops checklist
+
+<div class="ops-checklist">
+  <h3>Before calling it done</h3>
+  <ul class="step-list">
+    <li>All figures run from scripted data pulls (no manual Excel tweaks).</li>
+    <li>Release notes summarize what changed and why readers should care.</li>
+    <li>Design tokens were compiled from SCSS to CSS without manual edits.</li>
+  </ul>
+</div>
+

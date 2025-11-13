@@ -1,0 +1,153 @@
+# Design Systems for Data Visualization {#design-systems}
+
+<div class="chapter-hero">
+  <h2>Design in layers</h2>
+  <p>A memorable figure is intentional long before the first `ggplot()` call. We choreograph typography, color, rhythm, and annotations so that every chart feels like it belongs to the same product experience.</p>
+</div>
+
+This chapter turns the craft of data visualization into a reusable design system. It complements the tooling-heavy foundations from Chapters \@ref(thebasics) through \@ref(ggplot) with opinionated heuristics that keep the book cohesive as it grows. After working through the material you will be able to:
+
+- Define a spacing, type, and color scale that travels from R Markdown to slideware.
+- Build component-driven ggplot templates that accelerate experimentation.
+- Document accessibility and QA touch points so distribution is repeatable.
+
+## Why design systems matter
+
+Code alone rarely persuades stakeholders. A design system gives every deliverable the same visual DNA, reduces context switching for reviewers, and lowers the activation energy for adding new content. When a chapter adopts the shared hero, card, and microcopy patterns you can remix figures without starting from scratch.
+
+<div class="insight-card">
+  <h3 class="eyebrow">Design handshake</h3>
+  <ol class="step-list">
+    <li>Align on tone (editorial, operational, or celebratory) before touching color.</li>
+    <li>Map each audience touch-point to a reusable component (hero, card, badge, annotation).</li>
+    <li>Codify the typography and spacing tokens so code comments and SCSS variables mirror each other.</li>
+  </ol>
+</div>
+
+## Layout heuristics
+
+Spacing discipline is the easiest way to make content feel designed. The table below uses a simple scale (multiples of 4 px) that translates to both HTML and PDF outputs.
+
+```{r design-spacing, echo=FALSE, message=FALSE}
+library(tibble)
+library(dplyr)
+
+spacing_scale <- tibble(
+  Layer = c("Micro copy", "Body text", "Card shells", "Hero zones"),
+  `Spacing multiplier` = c("×0.5 (4 px)", "×1 (8 px)", "×2 (16 px)", "×4 (32 px)"),
+  Purpose = c(
+    "Captions, axis labels, and helper text",
+    "Narrative paragraphs and numbered lists",
+    "Callouts, code cards, or visual comparisons",
+    "Chapter openers and closing provocations"
+  )
+)
+
+knitr::kable(
+  spacing_scale,
+  col.names = c("Layer", "Spacing multiplier", "Primary use"),
+  align = c("l", "l", "l")
+)
+```
+
+<div class="gradient-border">
+  <p><strong>Upgrade heuristics:</strong> If a design change is under debate, increase spacing or reduce font sizes in steps that match the scale. Keeping ratios intact preserves hierarchy even when the medium changes.</p>
+</div>
+
+### Visual rhythm
+
+Use contrast to guide the reading order:
+
+- Keep no more than three text sizes within a single screen-height.
+- Pair every dense table with breathing room afterwards; the new `.chapter-hero` block automatically adds that margin.
+- Break long bullet lists into `.insight-card` groups so the TOC outline mirrors your visual structure.
+
+## Typography and color systems
+
+We lean on two font families defined in the SCSS: Prata drives headings and Muli carries body copy. Source Code Pro handles monospaced snippets. These appear as variables so the same tokens can be re-used in CSS, SCSS, and even slide decks.
+
+### Palette architecture
+
+<div class="key-term">
+  <strong>Semantic roles</strong>
+  <p><code>$primary</code> colors anchor structural elements (titles, rules). <code>$secondary</code> colors highlight data series. <code>$accent</code> colors are for tactical annotations (callouts, badges). Keeping the semantic labels prevents confusion when the palette inevitably evolves.</p>
+</div>
+
+- Test colors in grayscale first. If the contrast is still legible, the palette is resilient.
+- Document light/dark variants as CSS custom properties so you can swap themes without rewriting figures.
+- Reserve the warm accent (#f25f5c) for actions or highlight labels so attention funnels to the intended narrative.
+
+## Reusable chart components
+
+Component-driven plotting keeps experiments consistent. The chunk below builds a branded theme and applies it to the `palmerpenguins` dataset. Reuse the `design_theme` object whenever you need a familiar baseline.
+
+```{r design-components, message=FALSE, warning=FALSE}
+library(ggplot2)
+library(palmerpenguins)
+
+brand_palette <- c("Adelie" = "#1b4965", "Chinstrap" = "#5fa8d3", "Gentoo" = "#f25f5c")
+
+design_theme <- theme_minimal(base_family = "Muli", base_size = 11) +
+  theme(
+    text = element_text(color = "#1f2a37"),
+    plot.title = element_text(family = "Prata", size = 16, face = "bold"),
+    plot.subtitle = element_text(color = "#5f6c7b"),
+    panel.grid.major = element_line(color = "#dbe5f1"),
+    panel.grid.minor = element_blank(),
+    plot.background = element_rect(fill = "#f5f7fb", color = NA),
+    panel.background = element_rect(fill = "white", color = NA),
+    legend.position = "top",
+    legend.title = element_blank()
+  )
+
+penguins |>
+  tidyr::drop_na(bill_depth_mm, bill_length_mm, species) |>
+  ggplot(aes(bill_length_mm, bill_depth_mm, color = species)) +
+  geom_point(size = 2.2, alpha = 0.85) +
+  geom_smooth(se = FALSE, method = "loess", linewidth = 0.6) +
+  scale_color_manual(values = brand_palette) +
+  labs(
+    title = "Bill morphology still separates species reliably",
+    subtitle = "Shared styling (palette, typography) accelerates the experimentation cycle",
+    x = "Bill length (mm)",
+    y = "Bill depth (mm)"
+  ) +
+  design_theme
+```
+
+## Accessible annotation kit
+
+- Keep annotations within the plotting area whenever possible so screen readers encounter them in the right order.
+- Mirror textual labels in the body copy using `.callout` blocks for readers who prefer skimming.
+- Default to full words over abbreviations when labeling axes or callouts; rely on CSS to control weight and color instead of using upper-case text.
+
+<div class="tip callout">
+  <strong>Tip:</strong> Anchor every annotation to a specific data point or threshold. “+12% lift vs. Nov” is more memorable than “Improved a lot”.
+</div>
+
+## Delivery scoreboard
+
+The table doubles as a scrum-like artifact that teams can revisit at the end of each sprint. Keeping this near the close of every chapter makes it obvious what still needs polish before publication.
+
+```{r design-scoreboard, echo=FALSE}
+library(tibble)
+
+scoreboard <- tibble(
+  Artefact = c("Executive summary", "Interactive dashboard", "Workshop deck"),
+  Status = c("Ready for review", "In build", "Planned"),
+  `Next signal` = c("Proofread hero copy", "Stress-test filters", "Collect user stories")
+)
+
+knitr::kable(
+  scoreboard,
+  col.names = c("Artefact", "Status", "Next signal"),
+  align = c("l", "l", "l")
+)
+```
+
+### Pattern library
+
+<div class="callout neutral">
+  <strong>Remember:</strong> Every new graphic should reuse at least two existing patterns (hero, card, badge, annotation style). If not, either extend the pattern library intentionally or refactor the visual to fit what already exists.
+</div>
+

@@ -1,0 +1,2906 @@
+--- 
+title: "A book of Data visualization"
+author: "Lucas TRAN"
+date: "`r Sys.Date()`"
+site: bookdown::bookdown_site
+documentclass: book
+bibliography: [book.bib, packages.bib]
+# url: your book url like https://bookdown.org/yihui/bookdown
+# cover-image: path to the social sharing image like images/cover.jpg
+description: |
+  
+link-citations: yes
+github-repo: rstudio/bookdown-demo
+---
+
+```{r setup, include=FALSE}
+set.seed(7654)
+
+options(
+  htmltools.dir.version = FALSE, formatR.indent = 2,
+  width = 55, digits = 4, warnPartialMatchAttr = FALSE, warnPartialMatchDollar = FALSE
+)
+local({
+  r = getOption('repos')
+  if (!length(r) || identical(unname(r['CRAN']), '@CRAN@'))
+    r['CRAN'] = 'https://cran.rstudio.com' 
+  options(repos = r)
+})
+lapply(c("pacman", 'DT', 'formatR', 'svglite', 'rticles', "treeheatr", "MASS", "ggthemes", "tidyverse"), function(pkg) {
+  if (system.file(package = pkg) == '') install.packages(pkg)
+})
+# install from github
+githubs <- c('citr' = 'crsh/citr')
+lapply(names(githubs), function(pkg) {
+  if (system.file(package = pkg) == '') remotes::install_github(githubs[pkg], upgrade = FALSE)
+})
+
+
+
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  echo = FALSE,
+  message = FALSE,
+  warning = FALSE,
+  cache = FALSE,
+  #dpi = 105, # not sure why, but need to divide this by 2 to get 210 at 6in, which is 300 at 4.2in
+  fig.align = 'center',
+  fig.width = 6,
+  fig.asp = 0.618,  # 1 / phi
+  fig.show = "hold"
+)
+
+options(dplyr.print_min = 6, dplyr.print_max = 6)
+
+
+
+```
+# About
+
+
+This version of the book was built with:
+
+```{r message = FALSE, warning = FALSE, echo = FALSE}
+# needed because new_session is set to true in _bookdown.yml
+library(dplyr)
+all_pkgs <- renv::dependencies() %>% 
+  pull(Package) 
+
+session <- devtools::session_info(pkgs = all_pkgs)
+
+session$platform
+```
+
+Along with these packages:
+
+```{r message = FALSE, warning = FALSE, echo = FALSE}
+library(tidyverse)
+session$packages [, c("package", "loadedversion", "date", "source")] %>% 
+ 
+  DT::datatable(rownames = FALSE,
+                class = 'cell-border stripe',
+                filter = list(position = 'top'),
+                options = list(pageLength = nrow(session$packages), 
+                           autoWidth = TRUE,
+                           bInfo = FALSE,
+                           paging = FALSE))
+```
+
+
+
+```{r include = FALSE}
+# automatically create a bib database for R packages
+knitr::write_bib(c(
+  .packages(), 'bookdown', 'knitr', 'rmarkdown'
+), 'packages.bib')
+```
+
+<!--chapter:end:index.Rmd-->
+
+# The basics {#thebasics}
+Let's start from the very beginning. This chapter acts as an introduction to R. It will show you how to install and work with R and RStudio.
+
+After working with the material in this chapter, you will be able to:
+
+* Create reusable R scripts,
+* Store data in R,
+* Use functions in R to analyse data,
+* Install add-on packages adding additional features to R,
+* Compute descriptive statistics like the mean and the median,
+* Do mathematical calculations,
+* Create nice-looking plots, including scatterplots, boxplots, histograms and bar charts,
+* Find errors in your code.
+
+## Installing R and RStudio {#installation}
+To download R, go to the R Project website
+
+https://cran.r-project.org/mirrors.html
+
+Choose a _download mirror_, i.e. a server to download the software from. I recommend choosing a mirror close to you. You can then choose to download R for either Linux^[For many Linux distributions, R is also available from the package management system.], Mac or Windows by following the corresponding links (Figure 2.1).
+
+![A screenshot from the R download page at https://ftp.acc.umu.se/mirror/CRAN/](downloadr.png)
+
+The version of R that you should download is called the (base) binary. Download and run it to install R. You may see mentions of 64-bit and 32-bit versions of R; if you have a modern computer (which in this case means a computer from 2010 or later), you should go with the 64-bit version.
+
+You have now installed the R programming language. Working with it is easier with an _integrated development environment_, or IDE for short, which allows you to easily write, run and debug your code. This book is written for use with the RStudio\index{RStudio} IDE, but 99.9 % of it will work equally well with other IDE's, like Emacs with ESS or Jupyter notebooks.
+
+To download RStudio, go to the RStudio download page
+
+https://rstudio.com/products/rstudio/download/#download
+
+Click on the link to download the installer for your operating system, and then run it.
+
+## A first look at RStudio
+When you launch RStudio, you will see three or four panels:
+
+![The four RStudio panels.](rstudio2.png)
+
+1. The _Environment_ panel, where a list of the data you have imported and created can be found.
+2. The _Files_, _Plots_ and _Help_ panel, where you can see a list of available files, will be able to view graphs that you produce, and can find help documents for different parts of R.
+3. The _Console_ panel, used for running code. This is where we'll start with the first few examples.
+4. The _Script_ panel, used for writing code. This is where you'll spend most of your time working.
+
+If you launch RStudio by opening a file with R code, the _Script_ panel will appear, otherwise it won't. Don't worry if you don't see it at this point - you'll learn how to open it soon enough.
+
+The _Console_ panel will contain R's startup message, which shows information about which version of R you're running^[In addition to the version number, each relase of R has a nickname referencing a Peanuts comic by Charles Schulz. The "Camp Pontanezen" nickname of R 4.1.0 is a reference to the Peanuts comic from February 12, 1986.]:
+
+```{r eval=FALSE}
+R version 4.1.0 (2021-05-18) -- "Camp Pontanezen"
+Copyright (C) 2021 The R Foundation for Statistical Computing
+Platform: x86_64-pc-linux-gnu (64-bit)
+R is free software and comes with ABSOLUTELY NO WARRANTY.
+You are welcome to redistribute it under certain conditions.
+Type 'license()' or 'licence()' for distribution details.
+  Natural language support but running in an English locale
+R is a collaborative project with many contributors.
+Type 'contributors()' for more information and
+'citation()' on how to cite R or R packages in publications.
+Type 'demo()' for some demos, 'help()' for on-line help, or
+'help.start()' for an HTML browser interface to help.
+Type 'q()' to quit R.
+```
+
+You can resize the panels as you like, either by clicking and dragging their borders or using the minimise/maximise buttons in the upper right corner of each panel.
+
+When you exit RStudio, you will be asked if you wish to _save your workspace_, meaning that the data that you've worked with will be stored so that it is available the next time you run R. That might sound like a good idea, but in general, I recommend that you don't save your workspace, as that often turns out to cause problems down the line. It is almost invariably a much better idea to simply rerun the code you worked with in your next R session.
+
+
+By default, all of the functions used to read external data from files into our
+interactive R session assume these files exist in our working directory, and the
+getwd function can be used to identify this working directory:
+getwd()
+
+```{r}
+getwd()
+```
+and setup work drive
+```{r, echo = TRUE}
+#setwd("")
+```
+
+List file
+
+```{r}
+list.files(pattern = ".Rmd")
+```
+
+The file.info function allows us to learn details about a file beyond its
+name, including its size, whether it is a directory or not, whether it is executable
+or not, its file permissions (e.g., who can read it, write to it, or delete it), and
+when it was created or modified. As a specific example, applying this function
+to the file listed in the previous two examples yields this result:
+```{r}
+file.info("index.Rmd")
+```
+
+
+
+
+
+## Running R code {#runningcode}
+Everything that we do in R revolves around _code_\index{code}. The code will contain instructions for how the computer should treat, analyse and manipulate^[The word manipulate has different meanings. Just to be perfectly clear: whenever I speak of _manipulating data_ in this book, I will mean _handling and transforming the data_, not tampering with it.] data\index{manipulating data}. Thus each line of code tells R to do something: compute a mean value, create a plot, sort a dataset, or something else.
+
+Throughout the text, there will be code chunks that you can paste into the Console panel. Here is the first example of such a code chunk. Type or copy the code into the Console and press Enter on your keyboard:
+
+```{r eval=FALSE}
+1+1
+```
+
+Code chunks will frequently contain multiple lines. You can select and copy both lines from the digital version of this book and simultaneously paste them directly into the Console:
+
+```{r eval=FALSE}
+2*2
+1+2*3-5
+```
+
+As you can see, when you type the code into the Console panel and press Enter, R _runs_\index{running code} (or _executes_) the code and returns an answer. To get you started, the first exercise will have you write a line of code to perform a computation. You can find a [solution to this and other exercises at the end of the book, in Chapter \@ref(solutions)](#solutions).
+
+$$\sim$$
+
+```{exercise, label="ch2bexc1"}
+Use R to compute the product of the first ten integers: $1\cdot 2\cdot 3\cdot 4\cdot 5\cdot 6\cdot 7\cdot 8\cdot 9\cdot 10$.
+```
+`r if (knitr::is_html_output()) '[(Click here to go to the solution.)]' else '[]'`(#ch2bsolutions1)
+
+
+<!--chapter:end:01-intro.Rmd-->
+
+# GGPLOT {#ggplot}
+
+
+## Colors
+
+```{r, warning=FALSE, message=FALSE}
+https://adrienne-marshall.github.io/ggplot2_workshop/
+https://rkabacoff.github.io/datavis/Customizing.html
+# https://www.analyticsvidhya.com/blog/2015/07/guide-data-visualization-r/
+library(RColorBrewer)
+data(VADeaths)
+library(ggplot2)
+par(mfrow=c(2,3))
+hist(VADeaths,breaks=10, col=brewer.pal(3,"Set3"),main="Set3 3 colors")
+hist(VADeaths,breaks=3 ,col=brewer.pal(3,"Set2"),main="Set2 3 colors")
+hist(VADeaths,breaks=7, col=brewer.pal(3,"Set1"),main="Set1 3 colors")
+hist(VADeaths,,breaks= 2, col=brewer.pal(8,"Set3"),main="Set3 8 colors")
+hist(VADeaths,col=brewer.pal(8,"Greys"),main="Greys 8 colors")
+hist(VADeaths,col=brewer.pal(8,"Greens"),main="Greens 8 colors")
+
+```
+
+
+
+
+```{r, warning=FALSE, message=FALSE}
+# https://stackoverflow.com/questions/66945050/plotting-graph-using-palmer-penguins
+library(palmerpenguins)
+library(tidyverse)
+library(scales)
+
+# Removed the NA values for the sex
+ggplot(data = penguins %>% filter(!is.na(sex))) +
+  
+  geom_smooth(mapping = aes(x=flipper_length_mm, y=body_mass_g, linetype=sex))+
+  
+  # used free_x argument for the scales to ensure that the plots showed the relevant flipper lengths in each plot (these vary by penguin)
+  facet_wrap(~species, scales = "free_x") +
+  
+  # Added a label for the x axis
+  labs(title = "Flipper length vs. Body mass", y = "body mass (in kg)", x = "flipper length (in mm)") +
+
+  # Replaced the argument for labels with an automated function that takes values to the nearest integer
+  scale_x_continuous(labels = label_comma(accuracy = 1)) +
+  scale_y_continuous(labels = label_comma(accuracy = 1))
+#> `geom_smooth()` using method = 'loess' and formula 'y ~ x'
+```
+
+```{r, warning=FALSE, message=FALSE}
+library(ggplot2)
+
+p1 <- ggplot(na.omit(penguins), aes(x = flipper_length_mm, y = body_mass_g, linetype = sex))  +
+  geom_smooth(formula = y ~ x) +
+  labs(
+    title = "Flipper length vs. Body mass",
+    x = "Flipper length (cm)",
+    y = "body mass (in kg)"
+  ) +  
+  scale_x_continuous(breaks = seq(180, 230, by = 10), labels = as.character(18:23)) +
+  scale_y_continuous(limits = c(3000, 6000), labels=c("3", "4", "5", "6")) +
+  facet_wrap(~species, scales = "free_x") +
+  theme_bw()
+
+p2 <- ggplot(na.omit(penguins), aes(x = flipper_length_mm, y = bill_length_mm, linetype = sex))  +
+  geom_smooth(formula = y ~ x) +
+  facet_wrap(~species, scales = "free_x") +
+  labs(
+    title = "Flipper length vs. Bill length",      
+    x = "Flipper length (cm)",
+    y = "Bill length (in cm)"
+  ) +  
+  scale_x_continuous(breaks = seq(180, 230, by = 10), labels = as.character(18:23)) +
+  scale_y_continuous(
+    breaks = pretty(penguins$bill_length_mm), 
+    labels = pretty(penguins$bill_length_mm)/10
+  ) +
+  theme_bw()
+
+cowplot::plot_grid(p1, p2, nrow = 2, ncol = 1)
+```
+
+## Barplots
+
+
+
+
+```{r}
+#  Add Density Curve
+data(airquality)
+
+hist(airquality$Temp,
+     freq = FALSE,
+     main = "Distribution of Temperture",
+     xlab = "Temperature",
+     ylab = "Density",
+     las = 1,
+     col = c("skyblue", "chocolate2")
+)
+
+lines(density(airquality$Temp), lwd = 4, col = "red")
+```
+
+see {here}(https://www.r-bloggers.com/2020/06/penguins-dataset-overview-iris-alternative-in-r/)
+
+```{r, warning = FALSE, message=FALSE}
+library(tidyverse)
+library(palmerpenguins)
+penguins %>%
+  drop_na() %>%
+  count(sex, species) %>%
+  ggplot() + geom_col(aes(x = species, y = n, fill = species)) +
+  geom_label(aes(x = species, y = n, label = n)) +
+  scale_fill_manual(values = c("darkorange","purple","cyan4")) +
+  facet_wrap(~sex) +
+  theme_minimal() +
+  labs(title = 'Penguins Species ~ Gender')
+```
+
+## Scatter plot
+
+```{r, warning = FALSE, message=FALSE}
+library(tidyverse)
+ggplot(data = penguins, 
+                       aes(x = flipper_length_mm,
+                           y = body_mass_g)) +
+  geom_point(aes(color = species, 
+                 shape = species),
+             size = 3,
+             alpha = 0.8) +
+  #theme_minimal() +
+  scale_color_manual(values = c("darkorange","purple","cyan4")) +
+  labs(title = "Penguin size, Palmer Station LTER",
+       subtitle = "Flipper length and body mass for Adelie, Chinstrap and Gentoo Penguins",
+       x = "Flipper length (mm)",
+       y = "Body mass (g)",
+       color = "Penguin species",
+       shape = "Penguin species") +
+  theme_minimal()
+```
+
+
+```{r, warning = FALSE, message=FALSE}
+library(tidyverse)
+library(palmerpenguins)
+
+penguins %>%
+  ggplot(aes(flipper_length_mm, bill_length_mm,
+             color = species,
+             shape = sex)) +
+  geom_point(size = 2.5) +
+  geom_smooth(aes(group = species), method = "lm", se = FALSE,
+              show.legend = FALSE) +
+  
+  labs(x = "Flipper length [mm]",
+       y = "Bill length [mm]",
+       title = "Penguins!",
+       subtitle = "The 3 penguin species can be differentiated by their flipper- and bill-lengths.",
+       caption = "Datasource:\nHorst AM, Hill AP, Gorman KB (2020). palmerpenguins:\nPalmer Archipelago (Antarctica) penguin data.\nR package version 0.1.0. https://allisonhorst.github.io/palmerpenguins/",
+       color = "Species",
+       shape = "Sex") +  
+  theme_minimal() +
+  scale_color_brewer(type = "qual") +
+  theme(plot.caption = element_text(hjust = 0)) +
+  scale_color_manual(values = c("red", "blue", "orange")) 
+```
+
+Using aes() use to change colour
+```{r, warning = FALSE, message=FALSE}
+# No colour mapping
+ggplot(data = penguins, aes(x = bill_length_mm, y = flipper_length_mm)) +
+    geom_point() + geom_smooth(method = lm) + labs(title = "No colour mapping",
+    x = "Bill length (mm)", y = "Bill depth (mm)")
+```
+
+
+
+
+```{r, warning = FALSE, message=FALSE}
+# Let's explore how some of this data is structured by species
+ggplot(data = penguins,               # Data
+       aes(x = bill_length_mm,        # Your X-value
+           y = bill_depth_mm,         # Your Y-value
+           col = species)) +          # Aesthetics
+  geom_point(size = 5, alpha = 0.8) + # Point
+  geom_smooth(method = "lm") +        # Linear regression
+  labs(title = "Relationship between bill length and depth\nfor different penguin species", # Title
+       x = "Bill length (mm)", # X-axis title
+       y = "Bill depth (mm)", # Y-axis title
+       col = "Species") +  # Colour data point by species (also creates legend)
+  theme_classic() + # Apply a clean theme
+  theme(title = element_text(size = 14, face = "bold"),
+      text = element_text(size = 12)) +
+  scale_color_manual(values = c("red", "blue", "orange")) 
+```
+
+
+
+
+
+
+
+
+
+```{r,  warning = FALSE, message=FALSE}
+ggplot(penguins, aes(x = flipper_length_mm,
+                            y = body_mass_g)) +
+  geom_point(aes(color = sex)) +
+  scale_color_manual(values = c("darkorange","cyan4", "red"), na.translate = FALSE) +
+  labs(title = "Penguin flipper and body mass",
+       subtitle = "Dimensions for male and female Adelie, Chinstrap and Gentoo Penguins at Palmer Station LTER",
+       x = "Flipper length (mm)",
+       y = "Body mass (g)",
+       color = "Penguin sex") +
+  theme(legend.position = "bottom",
+        plot.title.position = "plot",
+        plot.caption = element_text(hjust = 0, face= "italic"),
+        plot.caption.position = "plot") +
+  facet_wrap(~species)
+#> Warning: Removed 11 rows containing missing values (geom_point).
+```
+
+
+
+
+
+```{r, warning = FALSE, message=FALSE}
+# https://r.qcbs.ca/workshop03/book-en/colours-make-your-points-talk.html
+pp <- ggplot(data = penguins) + geom_point(aes(x = bill_length_mm,
+    y = bill_depth_mm, colour = species)) + labs(title = "Default",
+    x = "Bill length (mm)", y = "Bill depth (mm)")
+pp + scale_colour_brewer(palette = "Dark2") + labs(title = "Palette for groups")  + labs(title = "Viridis palette for groups")
+```
+
+
+```{r, warning = FALSE, message=FALSE}
+colorBlindness::cvdPlot(pp) #+ theme_fivethirtyeight() + scale_color_tableau()
+```
+
+
+
+```{r, warning = FALSE, message=FALSE}
+library(ggthemes)
+# Let's use the FiveThirtyEight blog's theme, and Tableau's
+# color palette
+pp + theme_fivethirtyeight() + scale_color_tableau() + labs(title = "theme")
+```
+
+
+
+
+
+```{r, warning = FALSE, message=FALSE}
+# install.packages("ggplot2")
+# load package and data
+options(scipen=999)  # turn-off scientific notation like 1e+48
+library(ggplot2)
+theme_set(theme_bw())  # pre-set the bw theme.
+data("midwest", package = "ggplot2")
+# midwest <- read.csv("http://goo.gl/G1K41K")  # bkup data source
+
+# Scatterplot
+gg <- ggplot(midwest, aes(x=area, y=poptotal)) + 
+  geom_point(aes(col=state, size=popdensity)) + 
+  geom_smooth(method="loess", se=F) + 
+  xlim(c(0, 0.1)) + 
+  ylim(c(0, 500000)) + 
+  labs(subtitle="Area Vs Population", 
+       y="Population", 
+       x="Area", 
+       title="Scatterplot", 
+       caption = "Source: midwest")
+
+plot(gg)
+```
+
+## Density plot
+```{r, warning = FALSE, message=FALSE}
+library(ggplot2)
+theme_set(theme_classic())
+
+# Plot
+g <- ggplot(mpg, aes(cty))
+g + geom_density(aes(fill=factor(cyl)), alpha=0.8) + 
+    labs(title="Density plot", 
+         subtitle="City Mileage Grouped by Number of cylinders",
+         caption="Source: mpg",
+         x="City Mileage",
+         fill="# Cylinders")
+```
+
+
+
+```{r}
+set.seed(14) # here bootstrap results do not depend much on this seed
+R <- 9999 # nr of replicates
+sam <- LifeCycleSavings$pop75/LifeCycleSavings$pop15 # ratio
+summary(sam) # summary thereof
+## Min. 1st Qu. Median Mean 3rd Qu. Max.
+## 0.0123 0.0250 0.0710 0.0797 0.1289 0.2118
+ratio <- numeric( R)
+for (i in 1:R) # try to vectorize this loop
+ratio[i] <- mean( sample( sam, replace=TRUE))
+hist( ratio, prob=TRUE, main='')
+lines( density(ratio))
+curve( dnorm(x, mean=mean(ratio), sd=sd(ratio)), add=TRUE, col=2)
+abline( v=c(mean(sam), mean(ratio)), col=c(4,3), lty=c(1,2))
+```
+
+
+
+```{r}
+n <- 10 # sample size
+R <- 1000 # result weakly dependents on R, histograms get smoother
+set.seed( 16) # to work reproducible
+variance <- 2
+sigma2s <- numeric( R)
+for (i in 1:R) {
+x <- rnorm(n, mean=0, sd=sqrt(variance)) # sampling from X ~ N(0,2)
+sigma2s[i] <- sum( ( x-mean(x))^2)/n # manual calculation of variance
+}
+hist( sigma2s, prob=TRUE, main='', ylim=c(0,.6), xlim=c(0,8))
+lines( density(sigma2s))
+abline( v=c(variance, mean(sigma2s)), col=2:3)
+variance - mean( sigma2s) # theoretical value is variance/n, here 0.2
+```
+
+
+
+
+
+
+
+## Correlogram
+
+```{r, warning = FALSE, message=FALSE}
+# devtools::install_github("kassambara/ggcorrplot")
+library(ggplot2)
+library(ggcorrplot)
+
+# Correlation matrix
+data(mtcars)
+corr <- round(cor(mtcars), 1)
+
+# Plot
+ggcorrplot(corr, hc.order = TRUE, 
+           type = "lower", 
+           lab = TRUE, 
+           lab_size = 3, 
+           method="circle", 
+           colors = c("tomato2", "white", "springgreen3"), 
+           title="Correlogram of mtcars", 
+           ggtheme=theme_bw)
+```
+
+
+## Histogram
+```{r, warning = FALSE, message=FALSE}
+library(ggplot2)
+theme_set(theme_classic())
+
+# Histogram on a Continuous (Numeric) Variable
+g <- ggplot(mpg, aes(displ)) + scale_fill_brewer(palette = "Spectral")
+
+g + geom_histogram(aes(fill=class), 
+                   binwidth = .1, 
+                   col="black", 
+                   size=.1) +  # change binwidth
+  labs(title="Histogram with Auto Binning", 
+       subtitle="Engine Displacement across Vehicle Classes")  
+
+g + geom_histogram(aes(fill=class), 
+                   bins=5, 
+                   col="black", 
+                   size=.1) +   # change number of bins
+  labs(title="Histogram with Fixed Bins", 
+       subtitle="Engine Displacement across Vehicle Classes") 
+```
+
+
+
+```{r,  warning = FALSE, message=FALSE}
+flipper_hist <- ggplot(data = penguins, aes(x = flipper_length_mm)) +
+  geom_histogram(aes(fill = species), 
+                 alpha = 0.5, 
+                 position = "identity") +
+  scale_fill_manual(values = c("darkorange","purple","cyan4")) +
+  labs(x = "Flipper length (mm)",
+       y = "Frequency",
+       title = "Penguin flipper lengths")
+
+flipper_hist
+```
+
+
+
+## Boxplot
+
+```{r, warning = FALSE, message=FALSE}
+flipper_box <- ggplot(data = penguins, aes(x = species, y = flipper_length_mm)) +
+  geom_boxplot(aes(color = species), width = 0.3, show.legend = FALSE) +
+  geom_jitter(aes(color = species), alpha = 0.5, show.legend = FALSE, position = position_jitter(width = 0.2, seed = 0)) +
+  scale_color_manual(values = c("darkorange","purple","cyan4")) +
+  labs(x = "Species",
+       y = "Flipper length (mm)")
+
+flipper_box
+```
+
+
+
+
+
+
+
+
+
+
+
+
+## Dot + Boxplot
+```{r, warning = FALSE, message=FALSE}
+library(ggplot2)
+theme_set(theme_bw())
+
+# plot
+g <- ggplot(mpg, aes(manufacturer, cty))
+g + geom_boxplot() + 
+  geom_dotplot(binaxis='y', 
+               stackdir='center', 
+               dotsize = .5, 
+               fill="red") +
+  theme(axis.text.x = element_text(angle=65, vjust=0.6)) + 
+  labs(title="Box plot + Dot plot", 
+       subtitle="City Mileage vs Class: Each dot represents 1 row in source data",
+       caption="Source: mpg",
+       x="Class of Vehicle",
+       y="City Mileage")
+```
+
+## Violin Plots
+```{r, warning = FALSE, message=FALSE}
+library(ggplot2)
+theme_set(theme_bw())
+
+# plot
+g <- ggplot(mpg, aes(class, cty))
+g + geom_violin() + 
+  labs(title="Violin plot", 
+       subtitle="City Mileage vs Class of vehicle",
+       caption="Source: mpg",
+       x="Class of Vehicle",
+       y="City Mileage")
+```
+
+
+## Population Pyramid
+
+```{r, warning = FALSE, message=FALSE}
+library(ggplot2)
+library(ggthemes)
+options(scipen = 999)  # turns of scientific notations like 1e+40
+
+# Read data
+email_campaign_funnel <- read.csv("https://raw.githubusercontent.com/selva86/datasets/master/email_campaign_funnel.csv")
+
+# X Axis Breaks and Labels 
+brks <- seq(-15000000, 15000000, 5000000)
+lbls = paste0(as.character(c(seq(15, 0, -5), seq(5, 15, 5))), "m")
+
+# Plot
+ggplot(email_campaign_funnel, aes(x = Stage, y = Users, fill = Gender)) +   # Fill column
+                              geom_bar(stat = "identity", width = .6) +   # draw the bars
+                              scale_y_continuous(breaks = brks,   # Breaks
+                                                 labels = lbls) + # Labels
+                              coord_flip() +  # Flip axes
+                              labs(title="Email Campaign Funnel") +
+                              theme_tufte() +  # Tufte theme from ggfortify
+                              theme(plot.title = element_text(hjust = .5), 
+                                    axis.ticks = element_blank()) +   # Centre plot title
+                              scale_fill_brewer(palette = "Dark2")  # Color palette
+```
+
+
+## Slope chart
+```{r, warning = FALSE, message=FALSE}
+library(dplyr)
+theme_set(theme_classic())
+source_df <- read.csv("https://raw.githubusercontent.com/jkeirstead/r-slopegraph/master/cancer_survival_rates.csv")
+
+# Define functions. Source: https://github.com/jkeirstead/r-slopegraph
+tufte_sort <- function(df, x="year", y="value", group="group", method="tufte", min.space=0.05) {
+    ## First rename the columns for consistency
+    ids <- match(c(x, y, group), names(df))
+    df <- df[,ids]
+    names(df) <- c("x", "y", "group")
+
+    ## Expand grid to ensure every combination has a defined value
+    tmp <- expand.grid(x=unique(df$x), group=unique(df$group))
+    tmp <- merge(df, tmp, all.y=TRUE)
+    df <- mutate(tmp, y=ifelse(is.na(y), 0, y))
+  
+    ## Cast into a matrix shape and arrange by first column
+    require(reshape2)
+    tmp <- dcast(df, group ~ x, value.var="y")
+    ord <- order(tmp[,2])
+    tmp <- tmp[ord,]
+    
+    min.space <- min.space*diff(range(tmp[,-1]))
+    yshift <- numeric(nrow(tmp))
+    ## Start at "bottom" row
+    ## Repeat for rest of the rows until you hit the top
+    for (i in 2:nrow(tmp)) {
+        ## Shift subsequent row up by equal space so gap between
+        ## two entries is >= minimum
+        mat <- as.matrix(tmp[(i-1):i, -1])
+        d.min <- min(diff(mat))
+        yshift[i] <- ifelse(d.min < min.space, min.space - d.min, 0)
+    }
+
+    
+    tmp <- cbind(tmp, yshift=cumsum(yshift))
+
+    scale <- 1
+    tmp <- melt(tmp, id=c("group", "yshift"), variable.name="x", value.name="y")
+    ## Store these gaps in a separate variable so that they can be scaled ypos = a*yshift + y
+
+    tmp <- transform(tmp, ypos=y + scale*yshift)
+    return(tmp)
+   
+}
+
+plot_slopegraph <- function(df) {
+    ylabs <- subset(df, x==head(x,1))$group
+    yvals <- subset(df, x==head(x,1))$ypos
+    fontSize <- 3
+    gg <- ggplot(df,aes(x=x,y=ypos)) +
+        geom_line(aes(group=group),colour="grey80") +
+        geom_point(colour="white",size=8) +
+        geom_text(aes(label=y), size=fontSize, family="American Typewriter") +
+        scale_y_continuous(name="", breaks=yvals, labels=ylabs)
+    return(gg)
+}    
+
+## Prepare data    
+df <- tufte_sort(source_df, 
+                 x="year", 
+                 y="value", 
+                 group="group", 
+                 method="tufte", 
+                 min.space=0.05)
+
+df <- transform(df, 
+                x=factor(x, levels=c(5,10,15,20), 
+                            labels=c("5 years","10 years","15 years","20 years")), 
+                y=round(y))
+
+## Plot
+plot_slopegraph(df) + labs(title="Estimates of % survival rates") + 
+                      theme(axis.title=element_blank(),
+                            axis.ticks = element_blank(),
+                            plot.title = element_text(hjust=0.5,
+                                                      family = "American Typewriter",
+                                                      face="bold"),
+                            axis.text = element_text(family = "American Typewriter",
+                                                     face="bold"))
+```
+
+
+
+```{r, warning = FALSE, message=FALSE}
+library(ggplot2)
+library(scales)
+theme_set(theme_classic())
+
+# prep data
+df <- read.csv("https://raw.githubusercontent.com/selva86/datasets/master/gdppercap.csv")
+colnames(df) <- c("continent", "1952", "1957")
+left_label <- paste(df$continent, round(df$`1952`),sep=", ")
+right_label <- paste(df$continent, round(df$`1957`),sep=", ")
+df$class <- ifelse((df$`1957` - df$`1952`) < 0, "red", "green")
+
+# Plot
+p <- ggplot(df) + geom_segment(aes(x=1, xend=2, y=`1952`, yend=`1957`, col=class), size=.75, show.legend=F) + 
+                  geom_vline(xintercept=1, linetype="dashed", size=.1) + 
+                  geom_vline(xintercept=2, linetype="dashed", size=.1) +
+                  scale_color_manual(labels = c("Up", "Down"), 
+                                     values = c("green"="#00ba38", "red"="#f8766d")) +  # color of lines
+                  labs(x="", y="Mean GdpPerCap") +  # Axis labels
+                  xlim(.5, 2.5) + ylim(0,(1.1*(max(df$`1952`, df$`1957`))))  # X and Y axis limits
+
+# Add texts
+p <- p + geom_text(label=left_label, y=df$`1952`, x=rep(1, NROW(df)), hjust=1.1, size=3.5)
+p <- p + geom_text(label=right_label, y=df$`1957`, x=rep(2, NROW(df)), hjust=-0.1, size=3.5)
+p <- p + geom_text(label="Time 1", x=1, y=1.1*(max(df$`1952`, df$`1957`)), hjust=1.2, size=5)  # title
+p <- p + geom_text(label="Time 2", x=2, y=1.1*(max(df$`1952`, df$`1957`)), hjust=-0.1, size=5)  # title
+
+# Minify theme
+p + theme(panel.background = element_blank(), 
+           panel.grid = element_blank(),
+           axis.ticks = element_blank(),
+           axis.text.x = element_blank(),
+           panel.border = element_blank(),
+           plot.margin = unit(c(1,2,1,2), "cm"))
+```
+
+## Waffle chart
+
+```{r, warning = FALSE, message=FALSE}
+# https://rpubs.com/TX-YXL/662889
+library(RColorBrewer)
+nrows <- 10
+categ_table <- round(table(mpg$class ) * ((nrows*nrows)/(length(mpg$class))))
+sort_table <- sort(categ_table,index.return=TRUE,decreasing = FALSE)
+Order<-sort(as.data.frame(categ_table)$Freq,index.return=TRUE,decreasing =FALSE)
+df <- expand.grid(y = 1:nrows, x = 1:nrows)
+df$category<-factor(rep(names(sort_table),sort_table), levels=names(sort_table))
+Color<-brewer.pal(length(sort_table), "Set2")
+
+ggplot(df, aes(x = y, y = x, fill = category)) +
+  geom_tile(color = "white", size = 0.25) +
+  #geom_point(color = "black",shape=21,size=5) +
+  coord_fixed(ratio = 1) + 
+  scale_x_continuous(expand = c(0.1, 0.1)) +#,
+  scale_y_continuous(expand = c(0.1, 0.1),trans = 'reverse') +
+  scale_fill_manual(name = "Category",
+                    #labels = names(sort_table),
+                    values = Color) +
+  theme(#panel.border = element_rect(fill=NA,size = 2),
+    panel.background = element_blank(),
+    plot.title = element_text(size = rel(1.2)),
+    axis.text = element_blank(),
+    axis.title = element_blank(),
+    axis.ticks = element_blank(),
+    legend.title = element_blank(),
+    legend.position = "right") 
+
+```
+
+```{r, warning = FALSE, message=FALSE}
+#####################################################circle
+ggplot(df, aes(x = y, y = x, fill = category)) +
+  #geom_tile(color = "white", size = 0.25) +
+  geom_point(color = "black",shape= 21,size=10) +
+  coord_fixed(ratio = 1) + 
+  scale_x_continuous(expand = c(0.1, 0.1)) +#,
+  scale_y_continuous(expand = c(0.1, 0.1),trans = 'reverse') +
+  scale_fill_manual(name = "Category",
+                    #labels = names(sort_table),
+                    values = Color) +
+  theme(#panel.border = element_rect(fill=NA,size = 2),
+    panel.background = element_blank(),
+    plot.title = element_text(size = rel(1.2)),
+    axis.text = element_blank(),
+    axis.title = element_blank(),
+    axis.ticks = element_blank(),
+    legend.title = element_blank(),
+    legend.position = "right",
+    legend.key = element_rect(colour = NA, fill = NA))
+```
+
+```{r, warning = FALSE, message=FALSE}
+#SHAPE
+d=data.frame(p=c(0:25,32:127))
+ggplot() +
+  scale_y_continuous(name="") +
+  scale_x_continuous(name="") +
+  scale_shape_identity() +
+  geom_point(data=d, mapping=aes(x=p%%16, y=p%/%16, shape=p), size=5, fill="red") +
+  geom_text(data=d, mapping=aes(x=p%%16, y=p%/%16+0.25, label=p), size=3)
+```
+
+
+```{r, warning = FALSE, message=FALSE}
+#################OUT
+# ggsave(filename = paste0(Sys.Date(),"-Waffle charts.tif"), plot = last_plot(), 
+#        device = "tiff", path = NULL,
+#        scale = 1, compression = "lzw", width = 13, height = 12, units = "cm",
+#        dpi = 300, limitsize = TRUE)
+######################################method_2
+#install.packages("waffle")
+library(waffle)
+parts <- c(One=40, Two=30, Three=20, Four=10)
+waffle(parts, rows=10, colors = c("deepskyblue", "red1", "forestgreen", "gold"))
+```
+
+
+```{r, warning = FALSE, message=FALSE}
+expenses <- c(`Health ($6,000)`=6000, `Rent ($24,000)`= 24000, `Transportation ($2000)`=2000, `Entertainment ($9000)`=9000, `Food ($8000)`=8000)
+waffle(expenses/1000, rows=7, size=0.5, 
+       colors=c("forestgreen", "blue", "violet", "#97b5cf", "red"), 
+       title="Individual Expenses Each Year", 
+       xlab="1 square = $1000") #play with those parameters
+```
+
+
+
+
+
+```{r, warning = FALSE, message=FALSE}
+MyData <- read.csv("https://raw.githubusercontent.com/vanhungtran/opendata/main/dataset_original.csv")
+library(ggvis)
+library(dplyr)
+
+
+# ggvis: first visualization using `layer_points` function
+MyData %>% 
+  ggvis(~Server, ~Nodes) %>%
+  layer_points() %>%
+  layer_points(fill = ~Company)
+```
+
+
+
+```{r, warning = FALSE, message=FALSE}
+penguins %>%
+  filter(!is.na(sex)) %>%
+  ggplot(aes(flipper_length_mm, bill_length_mm, color = sex, size = body_mass_g)) +
+  geom_point(alpha = 0.5) +
+  facet_wrap(~species)
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+```{r, warning = FALSE, message=FALSE}
+# https://raw.githubusercontent.com/juliasilge/juliasilge.com/master/content/blog/palmer-penguins/index.Rmarkdown
+library(tidymodels)
+
+set.seed(123)
+penguin_split <- initial_split(penguins, strata = sex)
+penguin_train <- training(penguin_split)
+penguin_test <- testing(penguin_split)
+penguin_boot <- bootstraps(penguin_train)
+glm_spec <- logistic_reg() %>%
+  set_engine("glm")
+
+rf_spec <- rand_forest() %>%
+  set_mode("classification") %>%
+  set_engine("ranger")
+
+penguin_wf <- workflow() %>%
+  add_formula(sex ~ .)
+
+glm_rs <- penguin_wf %>%
+  add_model(glm_spec) %>%
+  fit_resamples(
+    resamples = penguin_boot,
+    control = control_resamples(save_pred = TRUE)
+  )
+
+rf_rs <- penguin_wf %>%
+  add_model(rf_spec) %>%
+  fit_resamples(
+    resamples = penguin_boot,
+    control = control_resamples(save_pred = TRUE)
+  )
+glm_rs %>%
+  collect_predictions() %>%
+  group_by(id) %>%
+  roc_curve(sex, .pred_female) %>%
+  ggplot(aes(1 - specificity, sensitivity, color = id)) +
+  geom_abline(lty = 2, color = "gray80", size = 1.5) +
+  geom_path(show.legend = FALSE, alpha = 0.6, size = 1.2) +
+  coord_equal()
+
+
+```
+## Heattree
+
+```{r, warning = FALSE, message=FALSE}
+library(treeheatr)
+treeheatr::heat_tree(penguins, target_lab = 'species')
+```
+
+
+
+
+```{r, warning = FALSE, message=FALSE}
+data(Cars93,package="MASS")
+library(lattice)
+xyplot(MPG.city ~ Horsepower | Cylinders, data = Cars93)
+```
+
+
+
+
+```{r, warning=FALSE, message=FALSE}
+symbols(Cars93$Horsepower, Cars93$MPG.city, xlab = "Horsepower",
+        ylab = "MPG.city",
+circles = as.numeric(Cars93$Cylinders),
+inches = 0.4)
+text(Cars93$Horsepower, Cars93$MPG.city,
+Cars93$Cylinders, srt = 30)
+```
+
+
+
+
+
+
+```{r, warning=FALSE, message=FALSE}
+
+data(UScereal,package="MASS")
+boxplot(sugars ~ shelf, data = UScereal, axes = FALSE,
+xlab = "Shelf", ylab = "Grams of sugar per serving",
+varwidth = TRUE)
+axis(side = 1, at = c(1, 2, 3), labels = c(1, 2, 3))
+yRange <- seq(0, max(UScereal$sugars), 5)
+axis(side = 2, at = yRange, labels = yRange)
+axis(side = 3, at = c(1, 2, 3), labels = c("Floor", "Mid", "Top"))
+```
+
+
+
+```{r}
+library(datasets)
+par(mfrow=c(1,2))
+index12 <- which(ChickWeight$Time == 12)
+wts12 <- ChickWeight$weight[index12]
+hist(wts12, main = "From hist()", xlab="Chick weight at 12 days")
+MASS::truehist(wts12, main = "From truehist()", xlab="Chick weight at 12 days")
+```
+
+```{r}
+mu <- mean(wts12)
+sigma <- sd(wts12)
+x <- seq(0,250,2)
+px <- dnorm(x, mean = mu, sd = sigma)
+EnvStats::qqPlot(UScereal$fibre)
+```
+## sunflowerplot
+
+```{r}
+library(mlbench)
+data(PimaIndiansDiabetes)
+sunflowerplot(PimaIndiansDiabetes$triceps, PimaIndiansDiabetes$insulin,
+xlab = "Triceps skin fold thickness",
+ylab = "Serum insulin value")
+```
+
+
+
+
+```{r, warning=FALSE, message=FALSE}
+if (!require("pacman")) install.packages("pacman")
+p_load(ggplot2, ggthemes, dplyr, readr)
+chilean_exports <- "year,product,export,percentage
+2006,copper,4335009500,81
+2006,others,1016726518,19
+2007,copper,9005361914,86
+2007,others,1523085299,14
+2008,copper,6907056354,80
+2008,others,1762684216,20
+2009,copper,10529811075,81
+2009,others,2464094241,19
+2010,copper,14828284450,85
+2010,others,2543015596,15
+2011,copper,15291679086,82
+2011,others,3447972354,18
+2012,copper,14630686732,80
+2012,others,3583968218,20
+2013,copper,15244038840,79
+2013,others,4051281128,21
+2014,copper,14703374241,78
+2014,others,4251484600,22
+2015,copper,13155922363,78
+2015,others,3667286912,22
+"
+exports_data <- read_csv(chilean_exports)
+p1 <- ggplot(aes(y = export, x = year, colour = product), data = exports_data) +
+geom_line()
+p1
+```
+
+
+```{r, warning=FALSE, message=FALSE}
+p1 <- ggplot(aes(y = export, x = year, colour = product), data = exports_data) +
+geom_line(size = 1.5)
+p1
+```
+```{r, warning=FALSE, message=FALSE}
+exports_data <- exports_data %>%
+mutate(product = factor(product, levels = c("copper","others"),
+labels = c("Copper ","Pulp wood, Fruit, Salmon & Others")))
+p1 <- ggplot(aes(y = export, x = year, colour = product),
+data = exports_data) +
+geom_line(size = 1.5) +
+theme(legend.position = "bottom", legend.direction = "horizontal",
+legend.title = element_blank())
+p1
+```
+```{r, warning=FALSE, message=FALSE}
+p1 <- p1 + scale_x_continuous(breaks = seq(2006,2015,1))
+p1
+```
+```{r, warning=FALSE, message=FALSE}
+p1 <- p1 +
+labs(title = "Composition of Exports to China ($)",
+subtitle = "Source: The Observatory of Economic Complexity") +
+labs(x = "Year", y = "USD million")
+p1
+```
+```{r, warning=FALSE, message=FALSE}
+colour <- c("#5F9EA0", "#E1B378")
+p1 <- p1 + scale_colour_manual(values = colour)
+p1
+```
+```{r, warning=FALSE, message=FALSE}
+p1 <- ggplot(aes(y = export, x = year, colour = product),
+data = exports_data) +
+geom_line(size = 1.5) +
+scale_x_continuous(breaks = seq(2006,2015,1)) +
+labs(title = "Composition of Exports to China ($)",
+subtitle = "Source: The Observatory of Economic Complexity") +
+labs(x = "Year", y = "USD million") +
+scale_colour_manual(values = colour) +
+theme_bw() +
+theme(legend.position = "bottom",
+legend.direction = "horizontal",
+legend.title = element_blank())
+p1
+```
+
+```{r, warning=FALSE, message=FALSE}
+library(extrafont)
+p_load(showtext)
+
+windowsFonts(sans="XKCD")
+loadfonts(device="win")
+loadfonts(device="postscript")
+font_add("Tahoma","Tahoma.ttf")
+
+
+showtext_auto()
+fill <- c("#40b8d0","#b2d183")
+p1 <- ggplot(aes(y = export, x = year, colour = product),
+data = exports_data) +
+geom_line(size = 1.5) +
+scale_x_continuous(breaks = seq(2006,2015,1)) +
+labs(title = "Composition of Exports to China ($)",
+subtitle = "Source: The Observatory of Economic Complexity") +
+labs(x = "Year", y = "USD million") +
+scale_fill_manual(values = fill) +
+theme(axis.line.x = element_line(size = .5, colour = "black"),
+axis.line.y = element_line(size = .5, colour = "black"),
+axis.text.x = element_text(colour = "black", size = 10),
+axis.text.y = element_text(colour = "black", size = 10),
+legend.key = element_rect(fill = "white", colour = "white"),
+legend.position = "bottom", legend.direction = "horizontal",
+legend.title = element_blank(),
+panel.grid.major = element_blank(),
+panel.grid.minor = element_blank(), panel.border = element_blank(),
+panel.background = element_blank(),
+plot.title = element_text(family = "XKCD"),
+text = element_text(family = "XKCD"))
+p1
+```
+```{r,warning = FALSE, message=FALSE}
+p1 <- ggplot(aes(y = export, x = year, colour = product),
+data = exports_data) +
+geom_line(size = 1.5) +
+scale_x_continuous(breaks = seq(2006,2015,1)) +
+labs(title = "Composition of Exports to China ($)",
+subtitle = "Source: The Observatory of Economic Complexity") +
+labs(x = "Year", y = "USD million") +
+theme_economist() + scale_colour_economist() +
+theme(axis.line.x = element_line(size = .5, colour = "black"),
+legend.position = "bottom",
+legend.direction = "horizontal",
+legend.title = element_blank(),
+plot.title = element_text(family = "Roboto Condensed"),
+text = element_text(family = "Roboto Condensed"))
+p1
+```
+
+
+
+
+
+```{r, warning = FALSE, message=FALSE}
+p12 = ggplot(airquality, aes(x = Temp, y = Ozone)) +
+geom_point(shape = 21, colour = "red") +
+geom_smooth(method = "loess", colour = "dodgerblue", size = 1.5,
+alpha = 0.2, fill = "dodgerblue") +
+scale_x_continuous(name = "Temperature") +
+scale_y_continuous(name = "Mean ozone in\nparts per billion",
+breaks = seq(0, 150, 25), limits = c(0, 150)) +
+labs(title = "LOWESS plot of mean ozone by month",subtitle = "Source: New York State Department of Conservation") +
+theme_fivethirtyeight() + scale_fill_fivethirtyeight() +
+theme(axis.title = element_text(family = "Atlas Grotesk Regular", size = 12),
+legend.position = "bottom",
+legend.direction = "horizontal",
+legend.box = "horizontal",
+legend.title = element_text(family = "Atlas Grotesk Regular", size = 8),
+legend.text = element_text(family = "Atlas Grotesk Regular", size = 8),
+plot.title = element_text(family = "Atlas Grotesk Medium", size = 16),
+text = element_text(family = "Decima Mono Pro"))
+p12
+```
+```{r, warning=FALSE, message=FALSE}
+p12 = ggplot(airquality, aes(x = Temp, y = Ozone)) +
+geom_point(shape = 21, colour = "black") +
+geom_smooth(method = "loess", colour = "#56B4E9", size = 1.5,
+alpha = 0.2, fill = "#56B4E9") +
+scale_x_continuous(name = "Temperature") +
+scale_y_continuous(name = "Mean ozone in\nparts per billion",
+breaks = seq(0, 150, 25), limits = c(0, 150)) +
+labs(title = "LOWESS plot of mean ozone by month",
+subtitle = "Source: New York State Department of Conservation") +
+theme(axis.line.x = element_line(size = .5, colour = "black"),
+axis.line.y = element_line(size = .5, colour = "black"),
+axis.text.x = element_text(colour = "black", size = 10),
+axis.text.y = element_text(colour = "black", size = 10),
+legend.position = "bottom",
+legend.direction = "horizontal",
+legend.box = "horizontal",
+legend.key = element_blank(),
+panel.grid.major = element_blank(),
+panel.grid.minor = element_blank(),
+panel.background = element_blank(),
+plot.title = element_text(family = "XKCD"),
+text = element_text(family = "XKCD"))
+p12
+```
+
+
+
+
+## Area plot
+**Data**
+```{r, warning=FALSE, message=FALSE}
+if (!require("pacman")) install.packages("pacman")
+p_load(ggplot2, ggthemes, dplyr, readr, forcats)
+chilean_exports <- "year,product,export,percentage
+2006,copper,4335009500,81
+2006,others,1016726518,19
+2007,copper,9005361914,86
+2007,others,1523085299,14
+2008,copper,6907056354,80
+2008,others,1762684216,20
+2009,copper,10529811075,81
+2009,others,2464094241,19
+2010,copper,14828284450,85
+2010,others,2543015596,15
+2011,copper,15291679086,82
+2011,others,3447972354,18
+2012,copper,14630686732,80
+2012,others,3583968218,20
+2013,copper,15244038840,79
+2013,others,4051281128,21
+2014,copper,14703374241,78
+2014,others,4251484600,22
+2015,copper,13155922363,78
+2015,others,3667286912,22
+"
+exports_data <- read_csv(chilean_exports)
+DT::datatable(exports_data)
+```
+
+```{r, message=FALSE, warning=FALSE}
+p2 <- ggplot(aes(y = export, x = year, fill = product), data = exports_data) +
+geom_area()
+p2
+```
+```{r, message=FALSE, warning=FALSE}
+p2 <- ggplot(aes(y = export, x = year, fill = fct_rev(product)), data = exports_data) +
+geom_area()
+p
+```
+
+
+```{r, message=FALSE, warning=FALSE}
+library(sdamr)
+data("tetris2015")
+## as the main DV has a cumbersome name, I'm creating a copy of the dataset 
+## with a new variable 'intrusions' which is a copy of Days_One_to_Seven_Number_of_Intrusions
+dat <- tetris2015
+dat$intrusions <- dat$Days_One_to_Seven_Number_of_Intrusions
+set.seed(20201104) # to replicate figure with random jitter
+plot_raincloud(dat, intrusions, groups = Condition)
+```
+
+
+
+```{r, message=FALSE, warning=FALSE}
+library(gapminder)
+## we exploit the fact that ggplot2 was installed and loaded via the tidyverse
+p <- ggplot(filter(gapminder, continent != "Oceania"),
+            aes(x = gdpPercap, y = lifeExp)) # just initializes
+p <- p + scale_x_log10() # log the x axis the right way
+p + geom_point() # scatterplot
+p + geom_point(aes(color = continent)) # map continent to color
+p + geom_point(alpha = (1/3), size = 3) + geom_smooth(lwd = 3, se = FALSE)
+#> `geom_smooth()` using method = 'gam' and formula 'y ~ s(x, bs = "cs")'
+p + geom_point(alpha = (1/3), size = 3) + facet_wrap(~ continent) +
+  geom_smooth(lwd = 1.5, se = FALSE)
+#> `geom_smooth()` using method = 'loess' and formula 'y ~ x'
+```
+
+
+
+## Dumbell
+
+```{r,  message=FALSE, warning=FALSE}
+mpg %>%
+  group_by(model) %>%
+  summarise(c = mean(cty), h = mean(hwy)) %>%
+  mutate(model = forcats::fct_reorder(model, c)) %>%
+  plot_ly() %>%
+  add_segments(
+    x = ~c, y = ~model,
+    xend = ~h, yend = ~model, 
+    color = I("gray"), showlegend = FALSE
+  ) %>%
+  add_markers(
+    x = ~c, y = ~model, 
+    color = I("blue"), 
+    name = "mpg city"
+  ) %>%
+  add_markers(
+    x = ~h, y = ~model, 
+    color = I("red"),
+    name  = "mpg highway"
+  ) %>%
+  layout(xaxis = list(title = "Miles per gallon"))
+```
+
+## Parallel Coordinates
+```{r, message=FALSE, warning=FALSE}
+iris$obs <- seq_len(nrow(iris))
+iris_pcp <- function(transform = identity) {
+  iris[] <- purrr::map_if(iris, is.numeric, transform)
+  tidyr::gather(iris, variable, value, -Species, -obs) %>% 
+    group_by(obs) %>% 
+    plot_ly(x = ~variable, y = ~value, color = ~Species) %>% 
+    add_lines(alpha = 0.3)
+}
+subplot(
+  iris_pcp(), 
+  iris_pcp(scale),
+  iris_pcp(scales::rescale),
+  nrows = 3, shareX = TRUE
+) %>% hide_legend()
+```
+
+
+
+
+```{r,  webgl=TRUE, message=FALSE, warning=FALSE}
+pacman::p_load(car, rgl)
+scatter3d(Petal.Width~Petal.Length+Sepal.Length|Species, data=iris, fit="linear",
+residuals=TRUE, parallel=FALSE, bg="black", axis.scales=TRUE, grid=TRUE, ellipsoid=FALSE)
+```
+
+
+
+```{r, message=FALSE, warning=FALSE}
+library(CGPfunctions)
+library(tidyr)
+library(dplyr)
+newggslopegraph(newcancer,Year,Survival,Type)
+```
+
+
+
+<!--chapter:end:02-ggplot.Rmd-->
+
+# Multiple Plots
+
+```{r, warning=FALSE, message=FALSE}
+# Libraries
+library(tidyverse)
+library(hrbrthemes)
+library(viridis)
+library(forcats)
+
+# Load dataset from github
+data <- read.table("https://raw.githubusercontent.com/zonination/perceptions/master/probly.csv", header=TRUE, sep=",")
+data <- data %>%
+  gather(key="text", value="value") %>%
+  mutate(text = gsub("\\.", " ",text)) %>%
+  mutate(value = round(as.numeric(value),0))
+
+# plot
+p <- data %>%
+  mutate(text = fct_reorder(text, value)) %>%
+  ggplot( aes(x=value, color=text, fill=text)) +
+    geom_histogram(alpha=0.6, binwidth = 5) +
+    scale_fill_viridis(discrete=TRUE) +
+    scale_color_viridis(discrete=TRUE) +
+    theme_ipsum() +
+    theme(
+      legend.position="none",
+      panel.spacing = unit(0.1, "lines"),
+      strip.text.x = element_text(size = 8)
+    ) +
+    xlab("") +
+    ylab("Assigned Probability (%)") +
+    facet_wrap(~text)
+p
+```
+
+
+## Structure of data
+
+```{r, warning=FALSE, message=FALSE}
+GGally::ggpairs(penguins, aes(colour = species), progress = FALSE) +
+    theme_bw()
+```
+
+
+
+```{r, warning=FALSE, message=FALSE}
+data(Cars93,package="MASS")
+par(mfrow=c(2,2))
+plot(Cars93$Cylinders, Cars93$MPG.city, las = 2, ylim = c(15, 50), xlab = "Cylinders", ylab = "MPG.city")
+title("MPG.city vs. Cylinders")
+plot(Cars93$Cylinders, Cars93$MPG.highway, las = 2, ylim = c(15, 50), xlab = "Cylinders", ylab = "MPG.city")
+title("MPG.highway vs. Cylinders")
+plot(Cars93$MPG.city, Cars93$MPG.highway, , xlab = "Cylinders", ylab = "MPG.city", xlim = c(15, 50),
+ylim = c(15, 50))
+title("MPG.highway vs. MPG.city")
+abline(a = 0, b = 1, lty = 2, lwd = 2)
+delta <- Cars93$MPG.highway - Cars93$MPG.city
+plot(Cars93$Cylinders, delta, las = 2, , xlab = "Cylinders", ylab = "MPG.city")
+title("Mileage difference vs. Cylinders")
+```
+
+
+
+```{r, warning=FALSE, message=FALSE}
+coplot(weight ~ Time | Chick, data = ChickWeight,
+       type = "b", show.given = FALSE)
+```
+
+
+
+```{r, warning=FALSE, message=FALSE}
+library(plotly)
+p <- plot_ly(mpg, x = ~cty, y = ~hwy, alpha = 0.5)
+subplot(
+  add_markers(p, color = ~cyl, showlegend = FALSE) %>% 
+    colorbar(title = "Viridis"),
+  add_markers(p, color = ~factor(cyl))
+)
+```
+
+
+
+```{r, warning=FALSE, message=FALSE}
+col1 <- c("#132B43", "#56B1F7")
+col2 <- viridisLite::inferno(10)
+col3 <- colorRamp(c("red", "white", "blue"))
+subplot(
+  add_markers(p, color = ~cyl, colors = col1) %>%
+    colorbar(title = "ggplot2 default"),
+  add_markers(p, color = ~cyl, colors = col2) %>% 
+    colorbar(title = "Inferno"),
+  add_markers(p, color = ~cyl, colors = col3) %>% 
+    colorbar(title = "colorRamp")
+) %>% hide_legend()
+```
+
+```{r}
+col1 <- "Accent"
+col2 <- colorRamp(c("red", "blue"))
+col3 <- c(`4` = "red", `5` = "black", `6` = "blue", `8` = "green")
+subplot(
+  add_markers(p, color = ~factor(cyl), colors = col1),
+  add_markers(p, color = ~factor(cyl), colors = col2),
+  add_markers(p, color = ~factor(cyl), colors = col3)
+) %>% hide_legend()
+```
+
+
+
+```{r}
+# Fit a full-factorial linear model
+m <- lm(
+  Sepal.Length ~ Sepal.Width * Petal.Length * Petal.Width, 
+  data = iris
+)
+
+# (1) get a tidy() data structure of covariate-level info 
+# (e.g., point estimate, standard error, etc)
+# (2) make sure term column is a factor ordered by the estimate
+# (3) plot estimate by term with an error bar for the standard error
+broom::tidy(m) %>% 
+  mutate(term = forcats::fct_reorder(term, estimate)) %>%
+  plot_ly(x = ~estimate, y = ~term) %>%
+  add_markers(
+    error_x = ~list(value = std.error), 
+    color = I("black"),
+    hoverinfo = "x"
+  )
+```
+```{r}
+library(dplyr)
+top5 <- txhousing %>%
+  group_by(city) %>%
+  summarise(m = mean(sales, na.rm = TRUE)) %>%
+  arrange(desc(m)) %>%
+  top_n(5)
+
+tx5 <- semi_join(txhousing, top5, by = "city")
+
+plot_ly(tx5, x = ~date, y = ~median) %>%
+  add_lines(linetype = ~city)
+```
+
+
+
+```{r}
+data(gdp, package = "slopegraph")
+gdp$Country <- row.names(gdp)
+
+plot_ly(gdp) %>%
+  add_segments(
+    x = 1, xend = 2,
+    y = ~Year1970, yend = ~Year1979,
+    color = I("gray90")
+  ) %>%
+  add_annotations(
+    x = 1, y = ~Year1970, 
+    text = ~paste(Country, "  ", Year1970), 
+    xanchor = "right", showarrow = FALSE
+  ) %>%
+  add_annotations(
+    x = 2, y = ~Year1979, 
+    text = ~paste(Year1979, "  ", Country),
+    xanchor = "left", showarrow = FALSE
+  ) %>%
+  layout(
+    title = "Current Receipts of Govermnent as a Percentage of GDP",
+    showlegend = FALSE,
+    xaxis = list(
+      range = c(0, 3),
+      ticktext = c("1970", "1979"),
+      tickvals = c(1, 2),
+      zeroline = FALSE
+    ),
+    yaxis = list(
+      title = "",
+      showgrid = FALSE,
+      showticks = FALSE,
+      showticklabels = FALSE
+    )
+  ) %>% 
+  config(edits = list(annotationPosition = TRUE))
+```
+
+
+<!--chapter:end:03-parts.Rmd-->
+
+# Mathematical appendix {#mathschap}
+This chapter contains remarks regarding the mathematical background of certain methods and concepts encountered in Chapters \@ref(modchapter)-\@ref(mlchapter). Sections \@ref(confintequal) and \@ref(twotypesofpvalues) consist of reworked materials from Thulin (2014b). Most of this chapter assumes some familiarity with mathematical statistics, on the level of Casella & Berger (2002) or Liero & Zwanzig (2012).
+
+
+## Bootstrap confidence intervals {#bootstrapcimaths}
+We wish to construct a confidence interval for a parameter $\theta$ based on a statistic $t$. Let $t_{obs}$ be the value of the statistic in the original sample, $t_i^*$ be a bootstrap replicate of the statistic, for $i=1,2,\ldots,B$, and $t^*$ be the mean of the statistic among the bootstrap replicates. Let $se^*$ be the standard error of the bootstrap estimate and $b^*=t^*-t_{obs}$ be the bias of the bootstrap estimate. For a confidence level $1-\alpha$ ($\alpha=0.05$ being a common choice), let $z_{\alpha/2}$ be the $1-\frac{\alpha}{2}$ quantile of the standard normal distribution (with $z_{0.025}=1.9599\ldots$). Moreover, let $\theta_{\alpha/2}$ be the $1-\frac{\alpha}{2}$-quantile of the bootstrap distribution of the $t_i^*$'s.
+
+The _bootstrap normal confidence interval_ is $$t_{obs}-b^*\pm z_{\alpha/2}\cdot se^*.$$
+
+The _bootstrap basic confidence interval_ is $$\Big(2t_{obs}-\theta_{\alpha/2}, 2t_{obs}-\theta_{1-\alpha/2}  \Big).$$
+
+The _bootstrap percentile confidence interval_ is $$\Big(\theta_{1-\alpha/2}, \theta_{\alpha/2} \Big).$$
+
+For the _bootstrap BCa confidence interval_, let $$\hat{z}=\Theta^{-1}\Big(\frac{\#\{t_i^*<t_{obs}\}}{B}\Big),$$ where $\Theta$ is the cumulative distribution function for the normal distribution. Let $t_{(-i)}^*$ be the mean of the bootstrap replicates after deleting the $i$:th replicate, and define the acceleration term
+$$\hat{a}=\frac{\sum_{i=1}^n(t^*-t_{(-i)}^*)}{6\Big(\sum_{i=1}^n(t^*-t_{(-i)}^*)^2\Big)^{3/2}}.$$ Finally, let $$\alpha_1 = \Theta\Big(\hat{z}+\frac{\hat{z}+z_{1-\alpha/2}}{1-\hat{a}(\hat{z}+z_{1-\alpha/2})}\Big)$$ and $$\alpha_2 = \Theta\Big(\hat{z}+\frac{\hat{z}+z_{\alpha/2}}{1-\hat{a}(\hat{z}+z_{\alpha/2})}\Big).$$ Then the confidence interval is $$\Big(\theta_{\alpha_1}, \theta_{\alpha_2}\Big).$$
+For the _studentised bootstrap confidence interval_, we additionally have an estimate $se_t^*$ for the standard error of the statistic. Moreover, we compute $q_i=\frac{t_i^*-t_{obs}}{se_t^*}$ for each bootstrap replicate, and define $q_{\alpha/2}$ as the $1-\frac{\alpha}{2}$-quantile of the bootstrap distribution of $q_i$'s. The confidence interval is then
+$$\Big(t_{obs}-se_t^*\cdot q_\alpha/2, t_{obs}+se_t^*\cdot q_{1-\alpha/2}\Big).$$
+
+
+## The equivalence between confidence intervals and hypothesis tests {#confintequal}
+Let $\theta$ be an unknown parameter in the parameter space $\Theta\subseteq\mathbb{R}$, and let the sample $\mathbf{x}=(x_1,\ldots,x_n)\in\mathcal{X}^ n\subseteq\mathbb{R}^n$ be a realisation of the random variable $\mathbf{X}=(X_1,\ldots,X_n)$. In frequentist statistics there is a fundamental connection between interval estimation and point-null hypothesis testing of $\theta$ , which we describe next. We define a confidence interval $I_\alpha(\mathbf{X})$ as a random interval such that its _coverage probability_
+$$\mbox{P}_\theta(\theta\in I_\alpha(\mathbf{X}))= 1-\alpha\qquad\mbox{for all }\alpha\in(0,1).$$
+Consider a two-sided test of the point-null hypothesis $H_0(\theta_0): \theta=\theta_0$ against the alternative $H_1(\theta_0): \theta\neq \theta_0$. Let $\lambda(\theta_0,\mathbf{x})$ denote the p-value of the test. For any $\alpha\in(0,1)$, $H_0(\theta_0)$ is rejected at the level $\alpha$ if $\lambda(\theta_0,x)\leq\alpha$. The level $\alpha$ _rejection region_ is the set of $\mathbf{x}$ which lead to the rejection of $H_0(\theta_0)$:
+$$ R_\alpha(\theta_0)=\{\mathbf{x}\in\mathbb{R}^n: \lambda(\theta_0,\mathbf{x})\leq\alpha\}.$$
+
+Now, consider a family of two-sided tests with p-values $\lambda(\theta,\mathbf{x})$, for $\theta\in\Theta$. For such a family we can define an _inverted rejection region_
+$$ Q_\alpha(\mathbf{x})=\{\theta\in\Theta: \lambda(\theta,\mathbf{x})\leq\alpha\}.$$
+
+For any fixed $\theta_0$, $H_0(\theta_0)$ is rejected if $\mathbf{x}\in R_\alpha(\theta_0)$, which happens if and only if $\theta_0\in Q_\alpha(\mathbf{x})$, that is,
+$$
+\mathbf{x}\in R_\alpha(\theta_0) \Leftrightarrow  \theta_0\in Q_\alpha(\mathbf{x}).
+$$
+If the test is based on a test statistic with a completely specified absolutely continuous null distribution, then $\lambda(\theta_0,\mathbf{X})\sim \mbox{U}(0,1)$ under $H_0(\theta_0)$ (Liero & Zwanzig, 2012). Then
+$$
+\mbox{P}_{\theta_0}(\mathbf{X}\in R_\alpha(\theta_0))=\mbox{P}_{\theta_0}(\lambda(\theta_0,\mathbf{X})\leq\alpha)=\alpha.
+$$
+Since this holds for any $\theta_0\in\Theta$ and since the equivalence relation $\mathbf{x}\in R_\alpha(\theta_0) \Leftrightarrow  \theta_0\in Q_\alpha(\mathbf{x})$ implies that $$\mbox{P}_{\theta_0}(\mathbf{X}\in R_\alpha(\theta_0))=\mbox{P}_{\theta_0}(\theta_0\in Q_\alpha(\mathbf{X})),$$ it follows that the random set $Q_\alpha(\mathbf{x})$ always covers the true parameter $\theta_0$ with probability $\alpha$. Consequently, letting $Q_\alpha^C(\mathbf{x})$ denote the complement of $Q_\alpha(\mathbf{x})$, for all $\theta_0\in\Theta$ we have
+$$\mbox{P}_{\theta_0}(\theta_0\in Q_\alpha^C(\mathbf{X}))=1-\alpha,$$
+meaning that the complement of the inverted rejection region is a $1-\alpha$ confidence interval for $\theta$. This equivalence between a family of tests and a confidence interval $I_\alpha(\mathbf{x})=Q_\alpha^C(\mathbf{x})$, illustrated in the figure below, provides a simple way of constructing confidence intervals through test inversion, and vice versa.
+
+The figure shows the rejection regions and confidence intervals corresponding to the the $z$-test for a normal mean, for different null means $\theta$ and different sample means $\bar{x}$, with $\sigma=1$. $H_0(\theta)$ is rejected if $(\bar{x},\theta)$ is in the shaded light grey region. Shown in dark grey is the rejection region $R_{0.05}(-0.9)=(-\infty,-1.52)\cup(-0.281,\infty)$ and the confidence interval $I_{0.05}(1/2)=Q_{0.05}^C(1/2)=(-0.120,1.120)$.
+
+![The equivalence between confidence intervals and hypothesis tests.](equivalence.png)
+
+## Two types of p-values {#twotypesofpvalues} 
+The `symmetric` argument in `perm.t.test` and `boot.t.test` controls how the p-values of the test are computed. In most cases, the difference is not that large:
+
+```{r eval=FALSE}
+library(MKinfer)
+library(ggplot2)
+boot.t.test(sleep_total ~ vore, data = 
+              subset(msleep, vore == "carni" | vore == "herbi"),
+            symmetric = FALSE)
+boot.t.test(sleep_total ~ vore, data = 
+              subset(msleep, vore == "carni" | vore == "herbi"),
+            symmetric = TRUE)
+```
+
+In other cases, the choice matters more. Below, we will discuss the difference between the two approaches.
+
+Let $T(\mathbf{X})$ be a test statistic on which a two-sided test of the point-null hypothesis that $\theta=\theta_0$ is based, and let $\lambda(\theta_0,\mathbf{x})$ denote its p-value. Assume for simplicity that $T(\mathbf{x})<0$ implies that $\theta<\theta_0$ and that $T(\mathbf{x})>0$ implies that $\theta>\theta_0$. We'll call the `symmetric = FALSE` scenario the _twice-the-smaller-tail_ approach to computing p-values. In it, the first step is to check whether $T(\mathbf{x})<0$ or $T(\mathbf{x})>0$. "At least as extreme as the observed" is in a sense redefined as "at least as extreme as the observed, in the observed direction". If the median of the null distribution of $T(\mathbf{X})$ is 0, then, for $T(\mathbf{x})>0$,
+$$ \mbox{P}_{\theta_0}(T(\mathbf{X})\geq T(\mathbf{x})|T(\mathbf{x})>0)=2\cdot\mbox{P}_{\theta_0}(T(\mathbf{X})\geq T(\mathbf{x})),$$
+i.e. twice the unconditional probability that $T(\mathbf{X})\geq T(\mathbf{x})$. Similarly, for $T(\mathbf{x})<0$,
+$$ \mbox{P}_{\theta_0}(T(\mathbf{X})\leq T(\mathbf{x})|T(\mathbf{x})<0)=~2\cdot\mbox{P}_{\theta_0}(T(\mathbf{X})\leq T(\mathbf{x})).$$
+Moreover,
+$$ \mbox{P}_{\theta_0}(T(\mathbf{X})\geq T(\mathbf{x}))<\mbox{P}_{\theta_0}(T(\mathbf{X})\leq T(\mathbf{x}))\qquad\mbox{when}\qquad T(\mathbf{x})>0$$
+and
+$$ \mbox{P}_{\theta_0}(T(\mathbf{X})\geq T(\mathbf{x}))>\mbox{P}_{\theta_0}(T(\mathbf{X})\leq T(\mathbf{x}))\qquad\mbox{when}\qquad T(\mathbf{x})<0.$$
+Consequently, the p-value using this approach can in general be written as
+$$ \lambda_{TST}(\theta_0,\mathbf{x}):=\min\Big(1,~~2\cdot\mbox{P}_{\theta_0}(T(\mathbf{X})\geq T(\mathbf{x})),~~2\cdot\mbox{P}_{\theta_0}(T(\mathbf{X})\leq T(\mathbf{x}))\Big).$$
+This definition of the p-value is frequently used also in situations where the median of the null distribution of $T(\mathbf{X})$ is not 0, despite the fact that the interpretation of the p-value as being conditioned on whether  $T(\mathbf{x})<0$ or $T(\mathbf{x})>0$ is lost.
+
+At the level $\alpha$, if $T(\mathbf{x})>0$ the test rejects the hypothesis $\theta=\theta_0$ if
+$$ \lambda_{TST}(\theta_0,\mathbf{x})=\min\Big(1,2\cdot\mbox{P}_{\theta_0}(T(\mathbf{X})\geq T(\mathbf{x}))\Big)\leq\alpha.$$
+This happens if and only if the one-sided test of $\theta\leq \theta_0$, also based on $T(\mathbf{X})$, rejects its null hypothesis at the $\alpha/2$ level. By the same reasoning, it is seen that the rejection region of a level $\alpha$ twice-the-smaller-tail test always is the union of the rejection regions of two level $\alpha/2$ one-sided tests of $\theta\leq \theta_0$ and $\theta\geq \theta_0$, respectively. The test puts equal weight to the two types of type I errors: false rejection in the two different directions. The corresponding confidence interval is therefore also equal-tailed, in the sense that the non-coverage probability is $\alpha/2$ on both sides of the interval.
+
+Twice-the-smaller-tail p-values are in a sense computed by looking only at one tail of the null distribution. In the alternative approach, `symmetric = TRUE`, we use _strictly two-sided_ p-values. Such a p-value is computed using both tails, as follows:
+$\lambda_{STT}(\theta_0,\mathbf{x})=\mbox{P}_{\theta_0}\Big(|T(\mathbf{X})|\geq |T(\mathbf{x})|\Big)=\mbox{P}_{\theta_0}\Big(\{\mathbf{X}: T(\mathbf{X})\leq -|T(\mathbf{x})|\}\cup\{\mathbf{X}: T(\mathbf{X})\geq |T(\mathbf{x})|\}\Big).$
+
+Under this approach, the directional type I error rates will in general not be equal to $\alpha/2$, so that the test might be more prone to falsely reject $H_0(\theta_0)$ in one direction than in another. On the other hand, the rejection region of a strictly-two sided test is typically smaller than its twice-the-smaller-tail counterpart. The coverage probabilities of the corresponding confidence interval $I_\alpha(\mathbf{X})=(L_\alpha(\mathbf{X}),U_\alpha(\mathbf{X}))$ therefore satisfies the condition that
+$$\mbox{P}_\theta(\theta\in I_\alpha(\mathbf{X}))= 1-\alpha\qquad\mbox{for all }\alpha\in(0,1),$$ but not the stronger condition
+\[
+\mbox{P}_\theta(\theta<L_\alpha(\mathbf{X}))=\mbox{P}_\theta(\theta>U_\alpha(\mathbf{X}))=\alpha/2\qquad\mbox{for all }
+\alpha\in(0,1).\]
+
+For parameters of discrete distributions, strictly two-sided hypothesis tests and confidence intervals can behave very erratically (Thulin & Zwanzig, 2017). Twice-the-smaller tail methods are therefore always preferable when working with count data.
+
+It is also worth noting that if the null distribution of $T(\mathbf{X})$ is symmetric about 0,
+$$\mbox{P}_{\theta_0}(T(\mathbf{X})\geq T(\mathbf{x}))=\mbox{P}_{\theta_0}(T(\mathbf{X})\leq -T(\mathbf{x})).$$
+For $T(\mathbf{x})>0$, unless $T(\mathbf{X})$ has a discrete distribution,
+\[\begin{split}
+ \lambda_{TST}(\theta_0,\mathbf{x})&=2\cdot \mbox{P}_{\theta_0}(T(\mathbf{X})\geq T(\mathbf{x}))\\&=\mbox{P}_{\theta_0}(T(\mathbf{X})\geq T(\mathbf{x}))+\mbox{P}_{\theta_0}(T(\mathbf{X})\leq -T(\mathbf{x}))=\lambda_{STT}(\theta_0,\mathbf{x}),
+ \end{split}\]
+meaning that the twice-the-smaller-tail and strictly-two-sided approaches coincide in this case. The ambiguity related to the definition of two-sided p-values therefore only arises under asymmetric null distributions.
+
+## Deviance tests {#deviance}
+Consider a model with $p=n$, having a separate parameter for each observation. This model will have a perfect fit, and among all models, it attains the maximum achievable likelihood. It is known as the _saturated model_. Despite having a perfect fit, it is useless for prediction, interpretation and causality, as it is severely overfitted. It is however useful as a baseline for comparison with other models, i.e. for checking goodness-of-fit: our goal is to find a _reasonable and useful_ model with almost as good a fit.
+
+Let $L(\hat{\mu},y)$ denote the log-likelihood corresponding to the ML-estimate for a model, with estimates $\hat{\theta}_i$. Let $L(y,y)$ denote the log-likelihood for the saturated model, with estimates $\tilde{\theta}_i$. For an exponential dispersion family, i.e. a distribution of the form
+$$f(y_i; \theta_i,\phi)=\exp\Big(\lbrack y_i\theta_i-b(\theta_i)\rbrack/a(\phi)+c(y_i,\phi)\Big),$$
+(the binomial and Poisson distributions being examples of this), we have
+$$L(y,y)-L(\hat{\mu},y)=\sum_{i=1}^n(y_i\tilde{\theta}_i-b(\tilde{\theta}_i))/a(\phi)-\sum_{i=1}^n(y_i\hat{\theta}_i-b(\hat{\theta}_i))/a(\phi).$$
+Typically, $a(\phi)=\phi/\omega_i$, in which case this becomes
+$$\sum_{i=1}^n\omega_i\Big(y_i(\tilde{\theta}_i-\hat{\theta}_i)-b(\tilde{\theta}_i)+b(\hat{\theta}_i)\Big)/\phi=:\frac{D(y,\hat{\mu})}{2\phi},$$
+where the statistic $D(y,\hat{\mu})$ is called the _deviance_.
+
+The deviance is essentially the difference between the log-likelihoods of a model and of the saturated model. The greater the deviance, the poorer the fit. It holds that $D(y,\hat{\mu})\geq 0$, with $D(y,\hat{\mu})=0$ corresponding to a perfect fit.
+
+Deviance is used to test whether two models are equal. Assume that we have two models:
+
+* $M_0$, which has $p_0$ parameters, with fitted values $\hat{\mu}_0$,
+* $M_1$, which has $p_1>p_0$ parameters, with fitted values $\hat{\mu}_1$.
+
+We say that the models are _nested_, because $M_0$ is a special case of $M_1$, corresponding to some of the $p_1$ parameters of $M_1$ being 0. If both models give a good fit, we prefer $M_0$ because of its (relative) simplicity. We have $D(y,\hat{\mu}_1)\leq D(y,\hat{\mu}_0)$, since simpler models have larger deviances. Assuming that $M_1$ holds, we can test whether $M_0$ holds by using the likelihood ratio-test statistic $D(y,\hat{\mu}_0)-D(y,\hat{\mu}_1).$
+If we reject the null hypothesis, $M_0$ fits the data poorly compared to $M_1$. Otherwise, the fit of $M_1$ is not significantly better and we prefer $M_0$ because of its simplicity.
+
+## Regularised regression {#regreg}
+Linear regression is a special case of generalised linear regression. Under the assumption of normality, the least squares estimator is the maximum likelihood estimator in this setting. In what follows, we will therefore discuss how the maximum likelihood estimator is modified when using regularisation, bearing in mind that this also includes the ordinary least squares estimator for linear models.
+
+In a regularised GLM, it is not the likelihood $L(\beta)$ that is maximised, but a regularised function $L(\beta)\cdot p(\lambda,\beta)$, where $p$ is a penalty function that typically forces the resulting estimates to be closer to 0, which leads to a stable solution. The shrinkage parameter $\lambda$ controls the size of the penalty, and therefore how much the estimates are shrunk toward 0. When $\lambda=0$, we are back at the standard maximum likelihood estimate.
+
+The most popular penalty terms correspond to common $L_q$-norms. On a log-scale, the function to be maximised is then
+$$\ell(\beta)+\lambda\sum_{i=1}^p|\beta_i|^q,$$
+where $\ell(\beta)$ is the loglikelihood of $\beta$ and $\sum_{i=1}^p|\beta_i|^q$ is the $L_q$-norm, with $q\geq 0$.
+This is equivalent to maximising $\ell(\beta)$ under the constraint that $\sum_{i=1}^p|\beta_i|^q\leq\frac{1}{h(\lambda)}$, for some increasing positive function $h$.
+
+In Bayesian estimation, a _prior distribution_ $p(\beta)$ for the parameters $\beta_i$ is used The estimates are then computed from the conditional distribution of the $\beta_i$ given the data, called the _posterior distribution_. Using Bayes' theorem, we find that
+$$P(\beta|\mathbf{x})\propto L(\beta)\cdot p(\beta),$$
+i.e. that the posterior distribution is proportional to the likelihood times the prior. The Bayesian _maximum a posteriori estimator_ (MAP) is found by maximising the above expression (i.e. finding the mode of the posterior). This is equivalent to the estimates from a regularised frequentist model with penalty function $p(\beta)$, meaning that regularised regression can be motivated both from a frequentist and a Bayesian perspective.
+
+When the $L_2$ penalty is used, the regularised model is called _ridge regression_, for which we maximise
+$$\ell(\beta)+\lambda\sum_{i=1}^p\beta_i^2.$$
+In a Bayesian context, this corresponds to putting a standard normal prior on the $\beta_i$. This method has been invented and reinvented by several authors, from the 1940's onwards, among them Hoerl & Kennard (1970). The $\beta_i$ can become very small, but are never pushed all the way down to 0. The name comes from the fact that in a linear model, the OLS estimate is $\hat{\beta}=(\mathbf{X}^T\mathbf{X})^{-1}\mathbf{X}^T\mathbf{y}$, whereas the ridge estimate is $\hat{\beta}=(\mathbf{X}^T\mathbf{X}+\lambda \mathbf{I})^{-1}\mathbf{X}^T\mathbf{y}$. The $\lambda \mathbf{I}$ is the "ridge". 
+
+When the $L_1$ penalty is used, the regularised model is called the _lasso_ (Least Absolute Shrinkage and Selection Operator), for which we maximise
+$$\ell(\beta)+\lambda\sum_{i=1}^p|\beta_i|.$$
+In a Bayesian context, this corresponds to putting a standard Laplace prior on the $\beta_i$. For this penalty, as $\lambda$ increases, more and more $\beta_i$ become 0, meaning that we can simultaneously perform estimation and variable selection!
+
+\vfill
+
+<!--chapter:end:04-math.Rmd-->
+
+# Non parametric test
+
+## Binomial
+
+A Bernoulli random variable has only two possible values: 1 and 0, with probabilities p and 1-p, respectively.
+$$
+P(X=x)=p(x)=
+\begin{cases}
+p^x(1-p)^{1-x}, \text{if x=0 or x=1}\\
+0, \text{otherwise}\\
+\end{cases}\\
+EX = p \\
+VarX = p(1-p)
+$$
+
+### Binomial Distribution
+
+Suppose there are n identical, independent Bernoulli random variables: X1...Xn. Each $X_i$ has probability p of being 1. Then $Y=\int_{i=1}^{n}X_i$ follows the binomial(n,p) distribution, where $EY=np$ and $VarY = np(1-p)$
+$$
+P(Y=t) = \binom{N}{k}p^y(1-p)^{n-y}, y=0,...,n
+$$
+
+```{r}
+n=30; p=1/2;
+dbinom(0,n,p)
+dbinom(15,n,p)
+dbinom(30,n,p)
+```
+
+
+```{r}
+y0=15; sum(dbinom(0,y0,n,p));pbinom(y0,n,p)
+1-pbinom(y0,n,p);pbinom(y0,n,p,lower.tail=F)
+sum(dbinom((y0+1):n,n,p))
+```
+
+$$
+X_i \text{iid from Bernoulli(p), i=1,...,n. }\\
+H_0: p = p_0 vs. H_1: p>p_0\\
+\text{Reject null if } Y \ge b_{alpha,p_0}\\
+$$
+
+$$
+H_0: p = p_0 vs. H_1: p<p_0\\
+\text{Reject null if Y} \le c_{alpha,p_0}\\
+$$
+$$
+H_0: p = p_0 vs. H_1: p\ne p_0\\
+\text{Reject null if Y} \ge b_{alpha,p_0}\\
+\alpha_1 + \alpha_2 = \alpha
+$$
+```{r}
+qbinom(0.95, size = 30, prob = 1/2);qbinom(0.05, 30,1/2, lower.tail =F)
+pbinom(19,30,1/2);1-pbinom(19,30,1/2)
+pbinom(19,30,1/2,lower.tail=F)
+sum(dbinom(20:30,30,1/2))
+```
+
+$H_0: p=1/2$ vs.  $H_1: p\ne 1/2$
+
+```{r}
+n=30; y=23
+2*pbinom(22,30,1/2, lower.tail=F)
+binom.test(23,30,0.5)
+```
+
+### Normal approximation to the binomial distribution
+
+* The approximation is best when the binomial distribution is symemtric- that is, when p =1/2
+* A frequently used rule of thumb is that the approximation is reasonable when np > 5 and n(1-p) >5
+* The approximation is especially useful for large values of n
+
+### Central Limit Theorum
+
+Let ${X_1,...,X_n}$ be a sequence of iid random variables with mean $\mu$ and variance $\sigma^2 < \infty$. Let $\bar{X} = \frac{1}{n} \int_{-\infty}^{x} e^-\frac{y^2}{2}\frac{1}{\sqrt{2\pi\sigma}}$. That is, $\frac{\sqrt(n)(\bar{X}_n - \mu)}{\sigma}$ has a standard normal distribution.
+
+
+$$
+\frac{\sqrt(n)(\bar{X} - \mu)}{\sigma} = \frac{n(\bar{X}_n - \mu)}{\sqrt{n\sigma^2}} \\
+= \frac{\sum_{i=1}^{n}X_i-n\mu}{\sqrt{Var(\sum_{i=1}^2) X_i}}\\
+N(0,1)
+$$
+
+Suppose that a coin is tossed 100 times and lands heads up 60 times. The number of heads Y~binomial(n=100,p=1/2). We calculate $P(Y\ge60)$.
+
+$$
+EY = 50, VarY = np(1-p) = 25\\
+P(Y\ge60) = P(\frac{Y-50}{5} \ge \frac{60-50}{5})\\
+\approx 1- \phi(2)
+$$
+
+```{r}
+1-pbinom(50,100,1/2)
+pbinom(59,100,1/2, lower.tail=F)
+pnorm(2,0,1, lower.tail=F)
+```
+
+
+* $X_i$ \text{iid from Bernoulli(p)} \\
+* $\hat{p} = \bar{X} = \frac{1}{2} \sum_{i=1}^{n} X_i, E\hat{p} = p, Var{\hat{p}} = p(1-p)/n$\\
+* $H_0 : p = p_0 vs. H1: p \ne p_0$ \\
+* Under H_0, $T = \frac{\sqrt{n}(\hat{p-p_0})}{\sqrt(\hat{p}(1-\hat{p}))} \rightarrow N(0,1)$ as n $\rightarrow \infty$
+* Under H_0, $T = \frac{\sqrt{n}(\hat{p-p_0})}{\sqrt(p_0(1-p_0))} \rightarrow N(0,1)$ as n $\rightarrow \infty$
+* Reject $H_0$ if $|T| > z_{1-\frac{\alpha}{2}}$
+
+
+```{r}
+n=30; p0=0.5; y=23; xbar=y/n;
+tstat1=sqrt(n)*(xbar-p0)/sqrt(xbar*(1-xbar))
+tstat2=sqrt(n)*(xbar-p0)/sqrt(p0*(1-p0))
+round(c(xbar,tstat1,tstat2^2,2*pnorm(abs(tstat1),lower.tail=F),
+2*pnorm(abs(tstat2),lower.tail=F),pchisq(tstat2^2,df=1,lower.tail=F)),6)
+prop.test(y,n,p0,correct=F)
+```
+
+* Don't reject $H_0$ if $|T| \le z_{1-\alpha/2}$
+
+$$
+1-\alpha = P(\frac{\sqrt{n}|\hat{p}-p_0}{\sqrt{\hat{p}(1-\hat{p})}} \le z_{1-\frac{\alpha}{2}} \\
+= P(-z_{1-\frac{\alpha}{2}}\sqrt{\hat{p}(1-\hat{p})}) \le \sqrt{n}(\hat{p} - p_0) \le z_{1-\frac{\alpha}{2}}\sqrt(\hat{p}(1-\hat{p}))\\
+= P(\hat{p} - z_{1-\frac{\alpha}{2}}\sqrt{\hat{p}(1-\hat{p}/n)} \le p_0 \le \hat{p} + z_{1-\frac{\alpha}{2}}\sqrt(\hat{p}(1-\hat{p})/n)
+$$
+
+
+```{r}
+alpha = 0.05; qn = qnorm(1-alpha/2)
+sx = sqrt(xbar*(1-xbar)/n)
+xbar+c(-1,1)*qn*sx
+```
+
+```{r}
+library(binom)
+binom.confint(x=23,n=30)
+```
+
+### Bernoulli Power Calculations
+
+<!--chapter:end:05-blocks.Rmd-->
+
+# Exercises
+
+The results presented for the anscombe data frame from the datasets
+package in Section 3.2.3 used the apply function to compute the means
+and standard deviations of the columns of this data frame. This exercise
+asks you to extend this characterization for the numerical variables in the
+fgl data frame from the MASS package: <br>
++ 1a. To see that the restriction to numerical variables is important here,
+first use the apply function to compute the mean of all data columns
+from the fgl data frame.  <br>
+1b. Use the str function to see which columns are numerical, and repeat
+(1a) but restricted only to these columns.  <br>
+1c. Use the apply function to compute the medians of all numerical
+columns. Which variable exhibits the most dramatic difference between the mean and the median?  <br>
+1d. Use the apply function to compute the standard deviations of all
+numerical columns.  <br>
+1e. Use the apply function to compute the MAD scale estimator for all
+numerical columns.
+
+
+2. It was noted in Section 3.2.4 that one of the advantages of probability theory is that it allows us to quantify our expectations by assuming our data
+sequence (approximately) conforms to a specific probability distribution
+like the Gaussian distribution. As a specific example, the qnorm function was used to obtain the 5% and 95% limits for the standard Gaussian
+distribution (i.e., mean zero, standard deviation 1), giving us the range
+where we expect to see 90% of the values of a sample of Gaussian random
+variables. Use the qnorm function to find the range of values where we
+expect to see 99% of these values.
+
+
+3. It was noted in Section 3.2.5 that histograms, while the best known and
+probably most widely used of the three distributional characterizations
+presented there, are often not very effective in describing data distributions. This exercise asks you to develop a side-by-side comparison of
+histograms constructed from: (1) the HeadWt variable from the cabbages
+data frame in the MASS package; and (2) the RI variable from the fgl data
+frame, also in the MASS package. Use the mfrow and pty graphics parameters to set up a side-by-side display of square plots, and use the truehist
+function from the MASS package to generate the histograms. Put titles on
+the histograms: \Cabbage head weight" and \fgl: Refractive Index". Can
+you confidently say that either variable does or does not appear to have
+an approximately Gaussian distribution from these plots? <br>
+
+4. In contrast, it was noted that the normal QQ-plot gives a much clearer
+view of, first, whether the Gaussian assumption represents a reasonable
+approximation for a particular variable. Repeat Exercise 3, but using
+the qqPlot function from the car package instead of the histograms used
+there. Do these plots give clear indications of whether either variable has
+an approximately Gaussian distribution? <br>
+
+5. It has been noted repeatedly that, although normal QQ-plots were developed to provide an informal assessment of the reasonableness of the Gaussian distributional assumption, as in Exercise 4, these plots are extremely
+useful even in cases where we don’t necessarily expect the Gaussian distribution to be reasonable. Use the qqPlot function to characterize the
+potassium oxide concentration data (chemical symbol K) from the forensic
+glass dataset fgl in the MASS package. Specifically:  <br>
+5a. Using mfrow, set up a side-by-side array of full height plots; <br>
+5b. In the left-hand plot, show the estimated potassium oxide density,
+with the title \Density"; <br>
+5c. In the right-hand plot, show the normal QQ-plot from the qqPlot
+function, with the title \Normal QQ-plot". <br>
+5d. What data features are most prominent from these plots?  <br>
+
+
+
+
+
+
+Section 3.3.2 discussed three ways of detecting univariate outliers. This
+exercise compares two of them for the magnesium oxide concentration
+measurements from the fgl data frame in the MASS package: <br>
+6a. Compute the mean and standard deviation from the magnesium oxide data (chemical symbol Mg). How many data points are declared
+outliers by the three-sigma edit rule? <br>
+6b. Compute the median and MAD scale estimator from this data. How
+many data points are declared outliers by the Hampel identifier? <br>
+6c. Generate a plot of the magnesium oxide concentration data versus its
+record number in the dataset and put horizontal lines at the median
+(dashed line, normal width) and the upper and lower outlier detection
+limits for the Hampel identifier (dotted line, twice normal width).
+Based on this plot, which outlier detector seems to be giving the
+more reasonable results? <br>
+
+
+7. It was noted in Section 3.3.3 that inliers often arise from disguised missing
+data, but this is not always the case. Using the approach described there,
+determine whether there appear to be inliers present in the magnesium
+oxide concentration data from the fgl data frame considered in Exercise
+6. Specifically, how many inliers|if any|appear to be present in this
+data sequence and what are their values? <br>
+
+
+8. A number of the forensic glass samples in the fgl data frame from the MASS
+package list zero concentrations for one or more of the oxides included in
+the summary. It is possible that these cases are related to the glass sample
+types, and this is something that can be assessed using the stacked barplots
+discussed in Chapter 2. Specifically: <br>
+8a. Define the logical vector zeroMg with the value TRUE if Mg is zero and
+FALSE otherwise;<br>
+8b. Using the table function, create tbl as the contingency table between zeroMg and the type values from the fgl data frame;<br>
+
+8c. Use the barplot function to create a stacked barplot of record counts
+by type, with default colors \black" and \grey" for the nonzero and
+zero Mg records; <br>
+8d. Use the legend function to put a legend in the upper right corner of
+the plot, with squares (use pch = 15) of the corresponding color and
+the text \Mg nonzero" and \Mg zero". <br>
+
+9.  Exercise 7 in Chapter 2 used the generic plot function to create a mosaic
+plot showing the relationship between the variables shelf and mfr in the
+UScereal data frame from the MASS package. That plot was somewhat
+crude, however, since the axis labels did not include all of the mfr designations. To obtain a more informative mosaic plot, use the mosaicplot 
+function with the formula interface for these variables. Specify the las
+argument to make all of the axis labels horizontal. Does this plot suggest
+a relationship between these variables? <br>
+
+10. Again using the mosaicplot function, construct a mosaic plot showing the
+relationship between the variables Cult and Date in the cabbages data
+frame from the MASS package. As in Exercise 9, use the las argument
+to make the axis labels horizontal. Does this plot suggest a relationship
+between these variables?
+
+
+11. A study of plasma thyroid-stimulating hormone (TSH) levels among 10,000
+people includes 15 individuals who have extremely high TSH levels. Which of
+the following summary measures is most likely to be affected by these extreme
+values? <br>
+A. Mode <br>
+B. Median <br>
+C. Mean <br>
+D. Geometric mean <br>
+
+
+12. In this same study, plasma TSH levels are roughly normally distributed with a
+mean value of 3.0 mIU/L and a standard deviation of 0.5 mIU/L. Approximately
+how many of the 10,000 people in the study are expected to have an TSH level
+\>4.0 mIU/L? <br>
+A. 100 <br>
+B. 250 <br>
+C. 500 <br>
+D. 1000 <br>
+E. 2500 <br>
+
+
+13. The figure below depicts the distributions of two characteristics in a study of
+100 people. Which distribution is most likely to have a greater mean value? <br>
+A. Distribution A <br>
+B. Distribution B <br>
+
+14. The histogram below depicts serum sodium concentrations in an outpatient
+population. The mean value is 141 mEq/L and the lowest 2.5th percentile of the
+distribution is 138 mEq/L. What is the approximate standard deviation of this
+distribution? <br>
+A. 0.5 mEq/L <br>
+B. 0.8 mEq/L <br>
+C. 1.0 mEq/L <br>
+D. 1.5 mEq/L <br>
+
+15.  Getting probabilities from the normal distributions
+
+```{r}
+pnorm(q=6.46, mean=5, sd=2, lower.tail=FALSE)
+```
+
+14. Find the following probabilities using R:
+i. P(N(3, 6.25) <8)
+i. P(N(-2, 16) > 7)
+
+
+
+
+
+
+
+## Hypothesis test 
+**Fail to reject the null that the true mean is <= 0.833**
+```{r}
+5/30
+25/30
+n=30
+x=rnorm(n,mean=0.16667,sd=1)
+sort(x)
+xbar=mean(x)
+sdx=sd(x)
+alpha = 0.05
+tq = qt(1-alpha, n-1)
+c(qt(1-alpha, n-1), qt(alpha,n-1, lower.tail = F))
+mu0=0.833
+tstat=sqrt(n)*(xbar-mu0)/sdx;c(tstat,tq,pt(tstat,n-1,lower.tail=F))
+xbar-tq*sdx/sqrt(n)
+t.test(x,alternative="greater",mu=mu0)
+
+```
+
+## hypothesis test 2
+**reject the null that the true mean > 0.833**
+```{r}
+x=rnorm(n,mean=0.833,sd=1)
+sort(x)
+xbar=mean(x)
+sdx=sd(x)
+alpha = 0.05
+tq = qt(1-alpha, n-1)
+c(qt(1-alpha, n-1), qt(alpha,n-1, lower.tail = F))
+mu0=0.1667
+tstat=sqrt(n)*(xbar-mu0)/sdx;c(tstat,tq,pt(tstat,n-1,lower.tail=F))
+xbar-tq*sdx/sqrt(n)
+t.test(x,alternative="greater",mu=mu0)
+```
+
+
+## hypothesis test 3
+```{r}
+7/30
+23/30
+n=30
+x=rnorm(n,mean=0.2333333,sd=1)
+sort(x)
+xbar=mean(x)
+sdx=sd(x)
+alpha = 0.05
+tq = qt(1-alpha, n-1)
+c(qt(1-alpha, n-1), qt(alpha,n-1, lower.tail = F))
+mu0=0.7666667
+tstat=sqrt(n)*(xbar-mu0)/sdx;c(tstat,tq,pt(tstat,n-1,lower.tail=F))
+xbar-tq*sdx/sqrt(n)
+t.test(x,alternative="greater",mu=mu0)
+```
+
+
+##hypothesis test 2
+**reject the null that the true mean > 0.766**
+```{r}
+x=rnorm(n,mean=0.7666667,sd=1)
+sort(x)
+xbar=mean(x)
+sdx=sd(x)
+alpha = 0.05
+tq = qt(1-alpha, n-1)
+c(qt(1-alpha, n-1), qt(alpha,n-1, lower.tail = F))
+mu0=0.2333333
+tstat=sqrt(n)*(xbar-mu0)/sdx;c(tstat,tq,pt(tstat,n-1,lower.tail=F))
+xbar-tq*sdx/sqrt(n)
+t.test(x,alternative="greater",mu=mu0)
+```
+
+
+
+## binomial way part a
+```{r}
+n=30; y=25
+# so ,yes, one of them is better than the other
+binom.test(25,30,0.5, alternative = "greater")
+
+## binomial way part b
+### accept the alternative that A < B
+binom.test(7,30,0.7666667, alternative = "less")
+```
+
+
+
+
+## Binomial test
+
+```{r}
+### n=10 and y=1, reject null that probability = 1/2, accept
+# alternative that the probability of wins <1/2
+n=10; y=1
+pbinom(1,10,0.5, lower.tail=T)
+binom.test(1,10,0.5, alternative = "less")
+# 1- pbinom(9,10,0.5)
+
+
+### n=30 and y=5, reject null that probability =1//2, accept
+# alternative that the probability of wins <1/2
+n=30; y=5
+pbinom(5,30,1/2, lower.tail=T)
+binom.test(5,30,0.5, alternative = "less")
+# 1-pbinom(25,30,0.5)
+```
+
+
+
+
+
+```{r}
+np = 215*0.94
+np
+var = np*(1-0.94)
+var
+sqrt(var)
+((200+0.5)-202.1)/(3.482)
+## using the pnorm
+pnorm(-0.459, lower.tail = T)
+```
+
+
+
+## the proability one is available to everyone is 32.28%
+```{r}
+pbinom(200, 215, 0.94, lower.tail = T)
+```
+
+
+## second way
+
+```{r}
+1-pbinom(14,215,.06)
+```
+
+
+
+## Question
+```{r}
+avg = 1100
+sd = 95
+n=50
+se = sd/sqrt(n)
+
+### STEP 1: get the t's
+tstat_1=sqrt(n)*(1110-1100)/sdx
+tstat_2=sqrt(n)*(1075-1100)/sdx
+
+### STEP 2: get the p
+pnorm(tstat, lower.tail = T)
+pnorm(tstat_2, lower.tail = T)
+
+### step 3: subtract the differences
+0.7716594 - 0.0313857
+
+```
+
+
+
+## normal approximation
+```{r}
+550/1000
+np = 1000*0.5
+np
+var = np*(1-0.5)
+var
+sd = sqrt(var)
+sd
+(550-500)/(sd)
+## very unlikely that this coin is fair, that we
+# see 550 if it is fair, so it's not
+2*pnorm(3.794733, lower.tail = F)
+
+### binomial way
+n=1000; y=550
+2*pbinom(550,1000,1/2, lower.tail=F)
+## two tailed binomial test
+binom.test(550,1000,0.5)
+```
+
+
+
+
+####################
+###question 7###
+####################
+
+```{r}
+### with dbinom, add them?
+n=10; p=1/2;
+dbinom(1,n,p)
+dbinom(10,n,p)
+0.009765625*2
+
+
+### part b
+n=10; p=1/10;
+dbinom(1,n,p) + dbinom(10,n,p)
+
+```
+
+
+
+
+```{r}
+avg = 8
+sdx = 0.4
+n=36
+
+### find test statistic
+tstat_1=sqrt(n)*(8.1-avg)/sdx
+## find the probability in the upper tail
+pnorm(tstat_1, lower.tail = F)
+### 6% chance it exceeds 8.1
+```
+
+
+
+
+
+
+```{r}
+## Chapter 01
+## Introduction to R
+
+# Listing 1.1 A sample R session
+age <- c(1, 3, 5, 2, 11, 9, 3, 9, 12, 3)
+weight <- c(4.4, 5.3, 7.2, 5.2, 8.5, 7.3, 6.0, 10.4, 10.2, 6.1)
+mean(weight)
+sd(weight)
+cor(age, weight)
+plot(age, weight)
+
+# Listing 1.2 An example of commands used to manage
+# the R workspace
+
+
+#setwd("C:/myprojects/project1")
+options()
+options(digits = 3)
+
+# Listing 1.3 Working with a new package
+help.start()
+#install.packages("vcd")
+help(package = "vcd")
+library(vcd)
+help(Arthritis)
+Arthritis
+example(Arthritis)
+```
+## Creating R dataset
+
+```{r}
+# Types of vectors
+a <- c(1, 2, 5, 3, 6, -2, 4) # numeric
+b <- c("one", "two", "three") # character
+c <- c(TRUE, TRUE, TRUE, FALSE, TRUE, FALSE) # logical
+
+# subsetting vectors
+a <- c("k", "j", "h", "a", "c", "m")
+a[3]
+a[c(1, 3, 5)]
+a[2:6]
+
+# Listing 2.1 Creating matrices
+y <- matrix(1:20, nrow = 5, ncol = 4)
+y
+cells <- c(1, 26, 24, 68)
+rnames <- c("R1", "R2")
+cnames <- c("C1", "C2")
+mymatrix <- matrix(cells,
+  nrow = 2, ncol = 2, byrow = TRUE,
+  dimnames = list(rnames, cnames))
+mymatrix
+mymatrix <- matrix(cells,
+  nrow = 2, ncol = 2, byrow = FALSE,
+  dimnames = list(rnames, cnames))
+mymatrix
+
+# Listing 2.2 Using matrix subscripts
+x <- matrix(1:10, nrow = 2)
+x
+x[2, ]
+x[, 2]
+x[1, 4]
+x[1, c(4, 5)]
+
+# Listing 2.3 Creating an array
+dim1 <- c("A1", "A2")
+dim2 <- c("B1", "B2", "B3")
+dim3 <- c("C1", "C2", "C3", "C4")
+z <- array(1:24, c(2, 3, 4), dimnames = list(dim1, dim2, dim3))
+z
+
+# Listing 2.4 Creating a data frame
+patientID <- c(1, 2, 3, 4)
+age <- c(25, 34, 28, 52)
+diabetes <- c("Type1", "Type2", "Type1", "Type1")
+status <- c("Poor", "Improved", "Excellent", "Poor")
+patientdata <- data.frame(patientID, age, diabetes, status)
+patientdata
+
+# Listing 2.5 Specifying elements of a data frame
+patientdata[1:2]
+patientdata$age
+patientdata[c("diabetes", "status")]
+patientdata$age
+
+# Listing 2.6 Using factors
+patientID <- c(1, 2, 3, 4)
+age <- c(25, 34, 28, 52)
+diabetes <- c("Type1", "Type2", "Type1", "Type1")
+status <- c("Poor", "Improved", "Excellent", "Poor")
+diabetes <- factor(diabetes)
+status <- factor(status, order = TRUE)
+patientdata <- data.frame(patientID, age, diabetes, status)
+str(patientdata)
+summary(patientdata)
+
+# Listing 2.7 Creating a list
+g <- "My First List"
+h <- c(25, 26, 18, 39)
+j <- matrix(1:10, nrow = 5)
+k <- c("one", "two", "three")
+mylist <- list(title = g, ages = h, j, k)
+mylist
+mylist[[2]]
+mylist[["ages"]]
+```
+### data management
+
+```{r}
+# Listing 3.1 Creating the leadership data frame
+leadership <- data.frame(
+  manager = c(1, 2, 3, 4, 5),
+  date    = c("10/24/08", "10/28/08", "10/1/08", "10/12/08", "5/1/09"),
+  country = c("US", "US", "UK", "UK", "UK"),
+  gender  = c("M", "F", "F", "M", "F"),
+  age     = c(32, 45, 25, 39, 99),
+  q1      = c(5, 3, 3, 3, 2),
+  q2      = c(4, 5, 5, 3, 2),
+  q3      = c(5, 2, 5, 4, 1),
+  q4      = c(5, 5, 5, NA, 2),
+  q5      = c(5, 5, 2, NA, 1)
+)
+
+
+# Listing 3.2 Creating new variables
+leadership$total_score  <-  leadership$q1 + leadership$q2 + 
+                            leadership$q3 + leadership$q4 + leadership$q5
+
+leadership$mean_score <- (leadership$q1 + leadership$q2 + leadership$q3 + 
+                            leadership$q4 + leadership$q5)/5
+
+leadership <- transform(leadership,
+                        total_score  =  q1 + q2 + q3 + q4 + q5,
+                        mean_score = (q1 + q2 + q3 + q4 + q5)/5)
+
+# Listing 3.3 Apply the is.na() function
+is.na(leadership[,6:10])
+
+# Listing 3.4 Using na.omit() to delete incomplete observations
+leadership
+newdata <- na.omit(leadership)    
+newdata
+
+# Listing 3.5 Converting from one data type to another
+a <- c(1,2,3)
+a
+is.numeric(a)
+is.vector(a)
+a <- as.character(a)
+a
+is.numeric(a)
+is.vector(a)
+is.character(a)
+
+# Listing 3.6 Selecting observations
+newdata <- leadership[1:3,]
+
+newdata <- leadership[leadership$gender=="M" &
+                        leadership$age > 30,]
+
+# Listing 3.7 Manipulating data with dplyr
+leadership <- data.frame(
+  manager = c(1, 2, 3, 4, 5),
+  date    = c("10/24/08", "10/28/08", "10/1/08", "10/12/08", "5/1/09"),
+  country = c("US", "US", "UK", "UK", "UK"),
+  gender  = c("M", "F", "F", "M", "F"),
+  age     = c(32, 45, 25, 39, 99),
+  q1      = c(5, 3, 3, 3, 2),
+  q2      = c(4, 5, 5, 3, 2),
+  q3      = c(5, 2, 5, 4, 1),
+  q4      = c(5, 5, 5, NA, 2),
+  q5      = c(5, 5, 2, NA, 1)
+)
+
+library(dplyr)                                                  
+leadership <- mutate(leadership,                                
+                     total_score = q1 + q2 + q3 + q4 + q5,      
+                     mean_score = total_score / 5)              
+leadership$gender <- recode_factor(leadership$gender,                  
+                            "M" = "male", "F" = "female")    
+
+names(leadership)[names(leadership) == "manager"] <- "ID"
+names(leadership)[names(leadership) == "gender"] <- "sex"
+
+leadership <- arrange(leadership, sex, total_score)             
+leadership_ratings <- dplyr::select(leadership, ID, mean_score)        
+leadership_men_high <- filter(leadership,                       
+                              sex == "male" & total_score > 10)
+
+
+```
+
+
+
+
+```{r}
+# Listing 3.8 Using SQL statements to manipulate data frames
+library(sqldf)
+newdf <- sqldf("select * from mtcars where carb=1 order by mpg",
+               row.names=TRUE)
+newdf
+sqldf("select avg(mpg) as avg_mpg, avg(disp) as avg_disp, gear 
+              from mtcars where cyl in (4, 6) group by gear")
+```
+
+
+
+
+
+<!--chapter:end:06-share.Rmd-->
+
+library(dslabs)
+
+data(heights)
+
+
+####################################################################
+## initial data looking
+####################################################################
+
+## some summary looks at the height data set
+heights
+
+heights = tbl_df(heights)
+heights
+str(heights)
+
+dim(heights)
+
+## look at daughters' heights only
+summary(heights[,2])
+ggplot(heights, aes(x = Dheight)) + geom_histogram(fill = "#0000FF", alpha = .5, color = "black") +
+  labs(x = "Daughter Height", y = "Count", title = "Histogram of Daughter Heights")
+
+## plot daughter height against mother height
+ggplot(heights, aes(x = Mheight, y = Dheight)) + geom_point(color = "red") +
+  labs(x = "Mother Height", y = "Daughter Height")
+
+
+<!--chapter:end:07-references.Rmd-->
+
+# Design Systems for Data Visualization {#design-systems}
+
+<div class="chapter-hero">
+  <h2>Design in layers</h2>
+  <p>A memorable figure is intentional long before the first `ggplot()` call. We choreograph typography, color, rhythm, and annotations so that every chart feels like it belongs to the same product experience.</p>
+</div>
+
+This chapter turns the craft of data visualization into a reusable design system. It complements the tooling-heavy foundations from Chapters \@ref(thebasics) through \@ref(ggplot) with opinionated heuristics that keep the book cohesive as it grows. After working through the material you will be able to:
+
+- Define a spacing, type, and color scale that travels from R Markdown to slideware.
+- Build component-driven ggplot templates that accelerate experimentation.
+- Document accessibility and QA touch points so distribution is repeatable.
+
+## Why design systems matter
+
+Code alone rarely persuades stakeholders. A design system gives every deliverable the same visual DNA, reduces context switching for reviewers, and lowers the activation energy for adding new content. When a chapter adopts the shared hero, card, and microcopy patterns you can remix figures without starting from scratch.
+
+<div class="insight-card">
+  <h3 class="eyebrow">Design handshake</h3>
+  <ol class="step-list">
+    <li>Align on tone (editorial, operational, or celebratory) before touching color.</li>
+    <li>Map each audience touch-point to a reusable component (hero, card, badge, annotation).</li>
+    <li>Codify the typography and spacing tokens so code comments and SCSS variables mirror each other.</li>
+  </ol>
+</div>
+
+## Layout heuristics
+
+Spacing discipline is the easiest way to make content feel designed. The table below uses a simple scale (multiples of 4 px) that translates to both HTML and PDF outputs.
+
+```{r design-spacing, echo=FALSE, message=FALSE}
+library(tibble)
+library(dplyr)
+
+spacing_scale <- tibble(
+  Layer = c("Micro copy", "Body text", "Card shells", "Hero zones"),
+  `Spacing multiplier` = c("×0.5 (4 px)", "×1 (8 px)", "×2 (16 px)", "×4 (32 px)"),
+  Purpose = c(
+    "Captions, axis labels, and helper text",
+    "Narrative paragraphs and numbered lists",
+    "Callouts, code cards, or visual comparisons",
+    "Chapter openers and closing provocations"
+  )
+)
+
+knitr::kable(
+  spacing_scale,
+  col.names = c("Layer", "Spacing multiplier", "Primary use"),
+  align = c("l", "l", "l")
+)
+```
+
+<div class="gradient-border">
+  <p><strong>Upgrade heuristics:</strong> If a design change is under debate, increase spacing or reduce font sizes in steps that match the scale. Keeping ratios intact preserves hierarchy even when the medium changes.</p>
+</div>
+
+### Visual rhythm
+
+Use contrast to guide the reading order:
+
+- Keep no more than three text sizes within a single screen-height.
+- Pair every dense table with breathing room afterwards; the new `.chapter-hero` block automatically adds that margin.
+- Break long bullet lists into `.insight-card` groups so the TOC outline mirrors your visual structure.
+
+## Typography and color systems
+
+We lean on two font families defined in the SCSS: Prata drives headings and Muli carries body copy. Source Code Pro handles monospaced snippets. These appear as variables so the same tokens can be re-used in CSS, SCSS, and even slide decks.
+
+### Palette architecture
+
+<div class="key-term">
+  <strong>Semantic roles</strong>
+  <p><code>$primary</code> colors anchor structural elements (titles, rules). <code>$secondary</code> colors highlight data series. <code>$accent</code> colors are for tactical annotations (callouts, badges). Keeping the semantic labels prevents confusion when the palette inevitably evolves.</p>
+</div>
+
+- Test colors in grayscale first. If the contrast is still legible, the palette is resilient.
+- Document light/dark variants as CSS custom properties so you can swap themes without rewriting figures.
+- Reserve the warm accent (#f25f5c) for actions or highlight labels so attention funnels to the intended narrative.
+
+## Reusable chart components
+
+Component-driven plotting keeps experiments consistent. The chunk below builds a branded theme and applies it to the `palmerpenguins` dataset. Reuse the `design_theme` object whenever you need a familiar baseline.
+
+```{r design-components, message=FALSE, warning=FALSE}
+library(ggplot2)
+library(palmerpenguins)
+
+brand_palette <- c("Adelie" = "#1b4965", "Chinstrap" = "#5fa8d3", "Gentoo" = "#f25f5c")
+
+design_theme <- theme_minimal(base_family = "Muli", base_size = 11) +
+  theme(
+    text = element_text(color = "#1f2a37"),
+    plot.title = element_text(family = "Prata", size = 16, face = "bold"),
+    plot.subtitle = element_text(color = "#5f6c7b"),
+    panel.grid.major = element_line(color = "#dbe5f1"),
+    panel.grid.minor = element_blank(),
+    plot.background = element_rect(fill = "#f5f7fb", color = NA),
+    panel.background = element_rect(fill = "white", color = NA),
+    legend.position = "top",
+    legend.title = element_blank()
+  )
+
+penguins |>
+  tidyr::drop_na(bill_depth_mm, bill_length_mm, species) |>
+  ggplot(aes(bill_length_mm, bill_depth_mm, color = species)) +
+  geom_point(size = 2.2, alpha = 0.85) +
+  geom_smooth(se = FALSE, method = "loess", linewidth = 0.6) +
+  scale_color_manual(values = brand_palette) +
+  labs(
+    title = "Bill morphology still separates species reliably",
+    subtitle = "Shared styling (palette, typography) accelerates the experimentation cycle",
+    x = "Bill length (mm)",
+    y = "Bill depth (mm)"
+  ) +
+  design_theme
+```
+
+## Accessible annotation kit
+
+- Keep annotations within the plotting area whenever possible so screen readers encounter them in the right order.
+- Mirror textual labels in the body copy using `.callout` blocks for readers who prefer skimming.
+- Default to full words over abbreviations when labeling axes or callouts; rely on CSS to control weight and color instead of using upper-case text.
+
+<div class="tip callout">
+  <strong>Tip:</strong> Anchor every annotation to a specific data point or threshold. “+12% lift vs. Nov” is more memorable than “Improved a lot”.
+</div>
+
+## Delivery scoreboard
+
+The table doubles as a scrum-like artifact that teams can revisit at the end of each sprint. Keeping this near the close of every chapter makes it obvious what still needs polish before publication.
+
+```{r design-scoreboard, echo=FALSE}
+library(tibble)
+
+scoreboard <- tibble(
+  Artefact = c("Executive summary", "Interactive dashboard", "Workshop deck"),
+  Status = c("Ready for review", "In build", "Planned"),
+  `Next signal` = c("Proofread hero copy", "Stress-test filters", "Collect user stories")
+)
+
+knitr::kable(
+  scoreboard,
+  col.names = c("Artefact", "Status", "Next signal"),
+  align = c("l", "l", "l")
+)
+```
+
+### Pattern library
+
+<div class="callout neutral">
+  <strong>Remember:</strong> Every new graphic should reuse at least two existing patterns (hero, card, badge, annotation style). If not, either extend the pattern library intentionally or refactor the visual to fit what already exists.
+</div>
+
+
+<!--chapter:end:08-design.Rmd-->
+
+# Narrative Structures for Insight {#story-structures}
+
+<div class="chapter-hero story">
+  <h2>Lead with tension, close with clarity</h2>
+  <p>Stories travel further when every chart communicates a single question, a turning point, and an action. This chapter provides a playbook for shaping those beats.</p>
+</div>
+
+Data storytelling is less about theatrical prose and more about intentional sequencing. The same dataset can become a dashboard, a memo, or a workshop exercise when you seed it with carefully chosen transitions and annotations.
+
+## Narrative arcs that travel
+
+Pair each plot with a corresponding business tension. When stakeholders can preview the journey, they stay engaged long enough to absorb nuance.
+
+<div class="story-grid">
+  <div class="insight-card">
+    <h3 class="eyebrow">Spark</h3>
+    <p>Introduce a familiar baseline so audiences know what “normal” looks like.</p>
+  </div>
+  <div class="insight-card">
+    <h3 class="eyebrow">Shift</h3>
+    <p>Surface friction or acceleration, ideally in a single visual backed by a memorable metric.</p>
+  </div>
+  <div class="insight-card">
+    <h3 class="eyebrow">Response</h3>
+    <p>Offer actionable levers anchored in the same units the audience uses to make decisions.</p>
+  </div>
+</div>
+
+```{r story-arc, message=FALSE, warning=FALSE, echo=FALSE}
+library(tibble)
+library(ggplot2)
+library(showtext)
+
+# Load Google Fonts for consistent plot rendering
+font_add_google("Muli", "Muli")
+font_add_google("Prata", "Prata")
+showtext_auto()
+
+arc <- tibble(
+  Stage = factor(c("Trigger", "Friction", "Insight", "Action"), levels = c("Trigger", "Friction", "Insight", "Action")),
+  Momentum = c(0.8, 2.1, 2.8, 1.9),
+  Section = c("Setup", "Conflict", "Resolution", "Resolution")
+)
+
+ggplot(arc, aes(Stage, Momentum, group = 1, color = Section)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 3) +
+  scale_color_manual(values = c("Setup" = "#5fa8d3", "Conflict" = "#f25f5c", "Resolution" = "#1b4965")) +
+  expand_limits(y = c(0.5, 3.2)) +
+  labs(
+    title = "Narrative arc blueprint",
+    subtitle = "Plot perceived momentum so pacing decisions are explicit.",
+    x = NULL,
+    y = "Relative momentum"
+  ) +
+  theme_minimal(base_family = "Muli") +
+  theme(
+    plot.title = element_text(family = "Prata", face = "bold"),
+    legend.position = "none",
+    panel.grid.minor = element_blank()
+  )
+```
+
+## Annotation blueprint
+
+Annotations are contracts with your reader: they explain what happened, where it happened, and why it matters. Give each annotation one job and use CSS classes to keep styling consistent.
+
+```{r annotation-blueprint, message=FALSE, warning=FALSE, echo=FALSE}
+library(dplyr)
+library(ggplot2)
+
+econ <- economics |>
+  mutate(unemployment_rate = unemploy / pop * 100) |>
+  filter(date >= as.Date("2010-01-01"))
+
+peak <- econ |> slice_max(unemployment_rate, n = 1)
+
+ggplot(econ, aes(date, unemployment_rate)) +
+  geom_area(fill = "#dbe5f1", alpha = 0.7) +
+  geom_line(color = "#1b4965", linewidth = 1) +
+  annotate(
+    "segment",
+    x = peak$date,
+    xend = peak$date + 600,
+    y = peak$unemployment_rate,
+    yend = peak$unemployment_rate + 2,
+    color = "#f25f5c",
+    linewidth = 0.8
+  ) +
+  annotate(
+    "label",
+    x = peak$date + 800,
+    y = peak$unemployment_rate + 2,
+    label = paste0("Peak unemployment\n", round(peak$unemployment_rate, 1), "%"),
+    hjust = 0,
+    fill = "#fff7f2",
+    color = "#b23b3b",
+    label.size = NA
+  ) +
+  labs(
+    title = "Paint annotations like you build dashboards",
+    subtitle = "Location, explanation, implication.",
+    x = NULL,
+    y = "Unemployment rate (%)"
+  ) +
+  theme_minimal(base_family = "Muli") +
+  theme(
+    plot.title = element_text(family = "Prata", face = "bold"),
+    panel.grid.minor = element_blank()
+  )
+```
+
+## Transition scaffolding
+
+<div class="callout accent">
+  <strong>Rule of threes:</strong> Every chapter gets three transitions—context to tension, tension to insight, insight to action. Label them explicitly so readers never wonder why a new graphic appears.
+</div>
+
+- **Context → tension:** preview the expected range, then zoom on the anomaly.
+- **Tension → insight:** switch encodings (line to bar) to make the new perspective obvious.
+- **Insight → action:** repeat the key metric in a `.callout` block so it travels outside the document.
+
+## Editorial review checklist
+
+<div class="ops-checklist">
+  <h3>Story QA</h3>
+  <ul class="step-list">
+    <li>Does each visual answer a single, articulated question?</li>
+    <li>Are units repeated in text, axis labels, and annotations?</li>
+    <li>Can the call-to-action be executed within the audience's remit?</li>
+  </ul>
+</div>
+
+## Rapid rehearsal set
+
+Use quick prompts to stress-test narrative clarity during dry runs.
+
+<div class="story-grid">
+  <div class="metric-card">
+    <p class="eyebrow">If nothing else</p>
+    <p class="metric-value">Stakeholders remember one number. Which one?</p>
+  </div>
+  <div class="metric-card">
+    <p class="eyebrow">Obstacle</p>
+    <p class="metric-value">What is preventing action today?</p>
+  </div>
+  <div class="metric-card">
+    <p class="eyebrow">Owner</p>
+    <p class="metric-value">Who signs off next?</p>
+  </div>
+</div>
+
+<!--chapter:end:09-storytelling.Rmd-->
+
+# Production Workflows and Quality Signals {#ops}
+
+<div class="chapter-hero ops">
+  <h2>Systems thinking for publishing</h2>
+  <p>Deliverables feel polished when the process behind them is calm. This chapter codifies the checklists, QA hooks, and automation that keep the book shipping on schedule.</p>
+</div>
+
+## Publishing runbook
+
+- **Kickoff:** open a tracking issue that links data sources, reviewers, and deadlines. Include the `.delivery-board` table from Chapter \@ref(design-systems) so everyone sees the same status.
+- **Working branches:** keep one branch per artifact (book, slides, dashboard). Git tags make it obvious which commit triggered a render.
+- **Review windows:** block time for both technical accuracy and narrative clarity. Treat them as separate sign-offs so one does not eclipse the other.
+
+## Data contracts and evidence locker
+
+<div class="insight-card">
+  <h3 class="eyebrow">Baseline expectations</h3>
+  <p>Every dataset feeding the book should have owners, refresh cadence, and coverage notes. Capture those in `data-contracts/` and echo the highlights inside the chapter that consumes the data.</p>
+</div>
+
+- Store canonical CSV or parquet snapshots in `assets/data/` with a checksum file.
+- Note any manual overrides in the chapter front-matter so future rebuilds are reproducible.
+- When a source changes schema, raise a flag in the `Delivery scoreboard` table so readers understand why visuals changed.
+
+## Automated QA script
+
+The tibble below is a lightweight “definition of done” checklist you can adapt into a GitHub Action or quarto preflight script.
+
+```{r qa-simulator, echo=FALSE}
+library(tibble)
+
+qa_matrix <- tibble(
+  Phase = c("Data refresh", "Rendering", "Copy edit", "Accessibility"),
+  Owner = c("Analytics engineer", "Visualization lead", "Editor", "Design ops"),
+  Signal = c("Source metadata hash matches commit", "Bookdown build succeeds without warnings", "Reading time & key numbers verified", "Headings, color contrast, and alt text reviewed"),
+  Automation = c("cron-based source test", "CI pipeline", "Checklist embedded in PR template", "Pa11y or axe scans")
+)
+
+knitr::kable(
+  qa_matrix,
+  col.names = c("Phase", "Owner", "Signal", "Automation hook"),
+  align = c("l", "l", "l", "l")
+)
+```
+
+## Release cadence board
+
+<div class="metric-grid">
+  <div class="metric-card">
+    <p class="eyebrow">Weekly</p>
+    <p class="metric-value">Micro updates, typo fixes, and link repairs.</p>
+  </div>
+  <div class="metric-card">
+    <p class="eyebrow">Monthly</p>
+    <p class="metric-value">New sections, code samples, and refreshed datasets.</p>
+  </div>
+  <div class="metric-card">
+    <p class="eyebrow">Quarterly</p>
+    <p class="metric-value">Net-new chapters, design tokens, or layout changes.</p>
+  </div>
+</div>
+
+## Distribution kit
+
+- Publish HTML to a static host and attach artifacts (PDF, EPUB) from `_book/_main.*`.
+- Keep a `change-log.md` that maps commits to release notes for easy stakeholder digestion.
+- Embed shareable pull-quotes (using `.callout` blocks) so internal comms teams can copy/paste them without reformatting.
+
+## Observability for docs
+
+<div class="gradient-border">
+  <p><strong>Signal-first monitoring:</strong> Instrument builds with duration metrics, link-check counts, and proofing backlog size. Expose them in a lightweight dashboard so you know when the publishing system needs attention.</p>
+</div>
+
+## Ops checklist
+
+<div class="ops-checklist">
+  <h3>Before calling it done</h3>
+  <ul class="step-list">
+    <li>All figures run from scripted data pulls (no manual Excel tweaks).</li>
+    <li>Release notes summarize what changed and why readers should care.</li>
+    <li>Design tokens were compiled from SCSS to CSS without manual edits.</li>
+  </ul>
+</div>
+
+
+<!--chapter:end:10-ops.Rmd-->
+

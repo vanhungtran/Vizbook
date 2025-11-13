@@ -1,0 +1,151 @@
+# Narrative Structures for Insight {#story-structures}
+
+<div class="chapter-hero story">
+  <h2>Lead with tension, close with clarity</h2>
+  <p>Stories travel further when every chart communicates a single question, a turning point, and an action. This chapter provides a playbook for shaping those beats.</p>
+</div>
+
+Data storytelling is less about theatrical prose and more about intentional sequencing. The same dataset can become a dashboard, a memo, or a workshop exercise when you seed it with carefully chosen transitions and annotations.
+
+## Narrative arcs that travel
+
+Pair each plot with a corresponding business tension. When stakeholders can preview the journey, they stay engaged long enough to absorb nuance.
+
+<div class="story-grid">
+  <div class="insight-card">
+    <h3 class="eyebrow">Spark</h3>
+    <p>Introduce a familiar baseline so audiences know what “normal” looks like.</p>
+  </div>
+  <div class="insight-card">
+    <h3 class="eyebrow">Shift</h3>
+    <p>Surface friction or acceleration, ideally in a single visual backed by a memorable metric.</p>
+  </div>
+  <div class="insight-card">
+    <h3 class="eyebrow">Response</h3>
+    <p>Offer actionable levers anchored in the same units the audience uses to make decisions.</p>
+  </div>
+</div>
+
+```{r story-arc, message=FALSE, warning=FALSE, echo=FALSE}
+library(tibble)
+library(ggplot2)
+library(showtext)
+
+# Load Google Fonts for consistent plot rendering
+font_add_google("Muli", "Muli")
+font_add_google("Prata", "Prata")
+showtext_auto()
+
+arc <- tibble(
+  Stage = factor(c("Trigger", "Friction", "Insight", "Action"), levels = c("Trigger", "Friction", "Insight", "Action")),
+  Momentum = c(0.8, 2.1, 2.8, 1.9),
+  Section = c("Setup", "Conflict", "Resolution", "Resolution")
+)
+
+ggplot(arc, aes(Stage, Momentum, group = 1, color = Section)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 3) +
+  scale_color_manual(values = c("Setup" = "#5fa8d3", "Conflict" = "#f25f5c", "Resolution" = "#1b4965")) +
+  expand_limits(y = c(0.5, 3.2)) +
+  labs(
+    title = "Narrative arc blueprint",
+    subtitle = "Plot perceived momentum so pacing decisions are explicit.",
+    x = NULL,
+    y = "Relative momentum"
+  ) +
+  theme_minimal(base_family = "Muli") +
+  theme(
+    plot.title = element_text(family = "Prata", face = "bold"),
+    legend.position = "none",
+    panel.grid.minor = element_blank()
+  )
+```
+
+## Annotation blueprint
+
+Annotations are contracts with your reader: they explain what happened, where it happened, and why it matters. Give each annotation one job and use CSS classes to keep styling consistent.
+
+```{r annotation-blueprint, message=FALSE, warning=FALSE, echo=FALSE}
+library(dplyr)
+library(ggplot2)
+
+econ <- economics |>
+  mutate(unemployment_rate = unemploy / pop * 100) |>
+  filter(date >= as.Date("2010-01-01"))
+
+peak <- econ |> slice_max(unemployment_rate, n = 1)
+
+ggplot(econ, aes(date, unemployment_rate)) +
+  geom_area(fill = "#dbe5f1", alpha = 0.7) +
+  geom_line(color = "#1b4965", linewidth = 1) +
+  annotate(
+    "segment",
+    x = peak$date,
+    xend = peak$date + 600,
+    y = peak$unemployment_rate,
+    yend = peak$unemployment_rate + 2,
+    color = "#f25f5c",
+    linewidth = 0.8
+  ) +
+  annotate(
+    "label",
+    x = peak$date + 800,
+    y = peak$unemployment_rate + 2,
+    label = paste0("Peak unemployment\n", round(peak$unemployment_rate, 1), "%"),
+    hjust = 0,
+    fill = "#fff7f2",
+    color = "#b23b3b",
+    label.size = NA
+  ) +
+  labs(
+    title = "Paint annotations like you build dashboards",
+    subtitle = "Location, explanation, implication.",
+    x = NULL,
+    y = "Unemployment rate (%)"
+  ) +
+  theme_minimal(base_family = "Muli") +
+  theme(
+    plot.title = element_text(family = "Prata", face = "bold"),
+    panel.grid.minor = element_blank()
+  )
+```
+
+## Transition scaffolding
+
+<div class="callout accent">
+  <strong>Rule of threes:</strong> Every chapter gets three transitions—context to tension, tension to insight, insight to action. Label them explicitly so readers never wonder why a new graphic appears.
+</div>
+
+- **Context → tension:** preview the expected range, then zoom on the anomaly.
+- **Tension → insight:** switch encodings (line to bar) to make the new perspective obvious.
+- **Insight → action:** repeat the key metric in a `.callout` block so it travels outside the document.
+
+## Editorial review checklist
+
+<div class="ops-checklist">
+  <h3>Story QA</h3>
+  <ul class="step-list">
+    <li>Does each visual answer a single, articulated question?</li>
+    <li>Are units repeated in text, axis labels, and annotations?</li>
+    <li>Can the call-to-action be executed within the audience's remit?</li>
+  </ul>
+</div>
+
+## Rapid rehearsal set
+
+Use quick prompts to stress-test narrative clarity during dry runs.
+
+<div class="story-grid">
+  <div class="metric-card">
+    <p class="eyebrow">If nothing else</p>
+    <p class="metric-value">Stakeholders remember one number. Which one?</p>
+  </div>
+  <div class="metric-card">
+    <p class="eyebrow">Obstacle</p>
+    <p class="metric-value">What is preventing action today?</p>
+  </div>
+  <div class="metric-card">
+    <p class="eyebrow">Owner</p>
+    <p class="metric-value">Who signs off next?</p>
+  </div>
+</div>

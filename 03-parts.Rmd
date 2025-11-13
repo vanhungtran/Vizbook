@@ -1,0 +1,184 @@
+# Multiple Plots
+
+```{r, warning=FALSE, message=FALSE}
+# Libraries
+library(tidyverse)
+library(hrbrthemes)
+library(viridis)
+library(forcats)
+
+# Load dataset from github
+data <- read.table("https://raw.githubusercontent.com/zonination/perceptions/master/probly.csv", header=TRUE, sep=",")
+data <- data %>%
+  gather(key="text", value="value") %>%
+  mutate(text = gsub("\\.", " ",text)) %>%
+  mutate(value = round(as.numeric(value),0))
+
+# plot
+p <- data %>%
+  mutate(text = fct_reorder(text, value)) %>%
+  ggplot( aes(x=value, color=text, fill=text)) +
+    geom_histogram(alpha=0.6, binwidth = 5) +
+    scale_fill_viridis(discrete=TRUE) +
+    scale_color_viridis(discrete=TRUE) +
+    theme_ipsum() +
+    theme(
+      legend.position="none",
+      panel.spacing = unit(0.1, "lines"),
+      strip.text.x = element_text(size = 8)
+    ) +
+    xlab("") +
+    ylab("Assigned Probability (%)") +
+    facet_wrap(~text)
+p
+```
+
+
+## Structure of data
+
+```{r, warning=FALSE, message=FALSE}
+GGally::ggpairs(penguins, aes(colour = species), progress = FALSE) +
+    theme_bw()
+```
+
+
+
+```{r, warning=FALSE, message=FALSE}
+data(Cars93,package="MASS")
+par(mfrow=c(2,2))
+plot(Cars93$Cylinders, Cars93$MPG.city, las = 2, ylim = c(15, 50), xlab = "Cylinders", ylab = "MPG.city")
+title("MPG.city vs. Cylinders")
+plot(Cars93$Cylinders, Cars93$MPG.highway, las = 2, ylim = c(15, 50), xlab = "Cylinders", ylab = "MPG.city")
+title("MPG.highway vs. Cylinders")
+plot(Cars93$MPG.city, Cars93$MPG.highway, , xlab = "Cylinders", ylab = "MPG.city", xlim = c(15, 50),
+ylim = c(15, 50))
+title("MPG.highway vs. MPG.city")
+abline(a = 0, b = 1, lty = 2, lwd = 2)
+delta <- Cars93$MPG.highway - Cars93$MPG.city
+plot(Cars93$Cylinders, delta, las = 2, , xlab = "Cylinders", ylab = "MPG.city")
+title("Mileage difference vs. Cylinders")
+```
+
+
+
+```{r, warning=FALSE, message=FALSE}
+coplot(weight ~ Time | Chick, data = ChickWeight,
+       type = "b", show.given = FALSE)
+```
+
+
+
+```{r, warning=FALSE, message=FALSE}
+library(plotly)
+p <- plot_ly(mpg, x = ~cty, y = ~hwy, alpha = 0.5)
+subplot(
+  add_markers(p, color = ~cyl, showlegend = FALSE) %>% 
+    colorbar(title = "Viridis"),
+  add_markers(p, color = ~factor(cyl))
+)
+```
+
+
+
+```{r, warning=FALSE, message=FALSE}
+col1 <- c("#132B43", "#56B1F7")
+col2 <- viridisLite::inferno(10)
+col3 <- colorRamp(c("red", "white", "blue"))
+subplot(
+  add_markers(p, color = ~cyl, colors = col1) %>%
+    colorbar(title = "ggplot2 default"),
+  add_markers(p, color = ~cyl, colors = col2) %>% 
+    colorbar(title = "Inferno"),
+  add_markers(p, color = ~cyl, colors = col3) %>% 
+    colorbar(title = "colorRamp")
+) %>% hide_legend()
+```
+
+```{r}
+col1 <- "Accent"
+col2 <- colorRamp(c("red", "blue"))
+col3 <- c(`4` = "red", `5` = "black", `6` = "blue", `8` = "green")
+subplot(
+  add_markers(p, color = ~factor(cyl), colors = col1),
+  add_markers(p, color = ~factor(cyl), colors = col2),
+  add_markers(p, color = ~factor(cyl), colors = col3)
+) %>% hide_legend()
+```
+
+
+
+```{r}
+# Fit a full-factorial linear model
+m <- lm(
+  Sepal.Length ~ Sepal.Width * Petal.Length * Petal.Width, 
+  data = iris
+)
+
+# (1) get a tidy() data structure of covariate-level info 
+# (e.g., point estimate, standard error, etc)
+# (2) make sure term column is a factor ordered by the estimate
+# (3) plot estimate by term with an error bar for the standard error
+broom::tidy(m) %>% 
+  mutate(term = forcats::fct_reorder(term, estimate)) %>%
+  plot_ly(x = ~estimate, y = ~term) %>%
+  add_markers(
+    error_x = ~list(value = std.error), 
+    color = I("black"),
+    hoverinfo = "x"
+  )
+```
+```{r}
+library(dplyr)
+top5 <- txhousing %>%
+  group_by(city) %>%
+  summarise(m = mean(sales, na.rm = TRUE)) %>%
+  arrange(desc(m)) %>%
+  top_n(5)
+
+tx5 <- semi_join(txhousing, top5, by = "city")
+
+plot_ly(tx5, x = ~date, y = ~median) %>%
+  add_lines(linetype = ~city)
+```
+
+
+
+```{r}
+data(gdp, package = "slopegraph")
+gdp$Country <- row.names(gdp)
+
+plot_ly(gdp) %>%
+  add_segments(
+    x = 1, xend = 2,
+    y = ~Year1970, yend = ~Year1979,
+    color = I("gray90")
+  ) %>%
+  add_annotations(
+    x = 1, y = ~Year1970, 
+    text = ~paste(Country, "  ", Year1970), 
+    xanchor = "right", showarrow = FALSE
+  ) %>%
+  add_annotations(
+    x = 2, y = ~Year1979, 
+    text = ~paste(Year1979, "  ", Country),
+    xanchor = "left", showarrow = FALSE
+  ) %>%
+  layout(
+    title = "Current Receipts of Govermnent as a Percentage of GDP",
+    showlegend = FALSE,
+    xaxis = list(
+      range = c(0, 3),
+      ticktext = c("1970", "1979"),
+      tickvals = c(1, 2),
+      zeroline = FALSE
+    ),
+    yaxis = list(
+      title = "",
+      showgrid = FALSE,
+      showticks = FALSE,
+      showticklabels = FALSE
+    )
+  ) %>% 
+  config(edits = list(annotationPosition = TRUE))
+```
+
